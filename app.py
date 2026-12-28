@@ -146,7 +146,7 @@ def api_chat():
     messages.append({"role": "user", "content": user_msg})
     try:
         resp = client.chat.completions.create(
-            model="llama-3.3-70b-versatile", messages=messages, max_tokens=500, temperature=0.7)
+            model="openai/gpt-oss-120b", messages=messages, max_tokens=500, temperature=0.7)
         return jsonify({"reply": resp.choices[0].message.content, "lang": lang})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
@@ -266,7 +266,7 @@ def api_medicine():
               f"Keep it concise and clearly structured.")
     try:
         resp = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model="openai/gpt-oss-120b",
             messages=[
                 {"role": "system", "content": f"You are a clinical pharmacist. Always answer in {name} language only. Use the correct script for {name}."},
                 {"role": "user", "content": prompt}
