@@ -15,7 +15,10 @@
     <a href="/hospitals" class="btn btn-o"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg><span data-t="btn_hosp">Find Hospital</span></a>
     <a href="/emergency" class="btn btn-r"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/></svg><span data-t="btn_emg">Emergency</span></a>
   </div>
-  <div id="weatherWidget" style="margin-top:18px"></div>
+  <div id="weatherWidget" class="weather-widget" style="margin-top:18px">
+    <button class="btn btn-o weather-check" id="weatherCheckBtn" type="button" data-t="weather_check" aria-describedby="weatherStatus">Check weather near me</button>
+    <span id="weatherStatus" role="status" aria-live="polite"></span>
+  </div>
 </section>
 
 <div class="stats-row anim-up">
@@ -82,21 +85,20 @@
 {% endblock %}
 {% block scripts %}
 <script>
-if(navigator.geolocation){
-  navigator.geolocation.getCurrentPosition(async pos=>{
+document.getElementById('weatherCheckBtn').addEventListener('click',()=>{
+  const status=document.getElementById('weatherStatus');
+  if(!navigator.geolocation){status.textContent='Location is not available in this browser.';return;}
+  status.textContent='Requesting your location…';
+  navigator.geolocation.getCurrentPosition(async position=>{
     try{
-      const r=await fetch('/api/weather',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lat:pos.coords.latitude,lon:pos.coords.longitude})});
-      const d=await r.json();
-      if(d.error)return;
-      const cls=d.warning?'warn':'';
-      document.getElementById('weatherWidget').innerHTML=`
-        <div class="weather-card ${cls} anim-up">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 115.2-11.7"/><path d="M17.5 19a4.5 4.5 0 100-9h-1.8A7 7 0 015 12"/></svg>
-          ${d.city} · ${d.temp}°C · ${d.humidity}% humidity · ${d.desc}
-          ${d.warning?`<br><strong>${d.warning}</strong>`:''}
-        </div>`;
-    }catch(e){}
-  },()=>{});
-}
+      const response=await fetch('/api/weather',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lat:position.coords.latitude,lon:position.coords.longitude})});
+      const data=await response.json();
+      if(!response.ok||data.error){status.textContent='Local weather information is currently unavailable.';return;}
+      const card=document.createElement('div');card.className=`weather-card${data.warning?' warn':''}`;
+      card.textContent=`${data.city} · ${data.temp}°C · ${data.humidity}% humidity · ${data.desc}${data.warning?` — ${data.warning}`:''}`;
+      status.replaceChildren(card);
+    }catch(error){status.textContent='Local weather information is currently unavailable.';}
+  },()=>{status.textContent='Location permission was denied. Weather is optional.';},{timeout:10000,maximumAge:300000});
+});
 </script>
 {% endblock %}

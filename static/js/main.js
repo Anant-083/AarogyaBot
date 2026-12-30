@@ -1,35 +1,67 @@
 /* ── NAV / DRAWER ── */
+let lastDrawerTrigger=null;
 function toggleNav(){
-  document.getElementById('drawer').classList.toggle('open');
-  document.getElementById('drawerOverlay').classList.toggle('show');
+  const drawer=document.getElementById('drawer');
+  if(!drawer)return;
+  const opening=!drawer.classList.contains('open');
+  if(opening)lastDrawerTrigger=document.activeElement;
+  drawer.classList.toggle('open',opening);
+  drawer.setAttribute('aria-hidden',String(!opening));
+  document.getElementById('drawerOverlay')?.classList.toggle('show',opening);
+  document.querySelector('.nav-ham')?.setAttribute('aria-expanded',String(opening));
+  if(opening)drawer.querySelector('.drawer-close')?.focus();
 }
 function closeNav(){
-  document.getElementById('drawer').classList.remove('open');
-  document.getElementById('drawerOverlay').classList.remove('show');
+  const drawer=document.getElementById('drawer');
+  if(!drawer)return;
+  const wasOpen=drawer.classList.contains('open');
+  drawer.classList.remove('open');
+  drawer.setAttribute('aria-hidden','true');
+  document.getElementById('drawerOverlay')?.classList.remove('show');
+  document.querySelector('.nav-ham')?.setAttribute('aria-expanded','false');
+  if(wasOpen&&lastDrawerTrigger instanceof HTMLElement)lastDrawerTrigger.focus();
 }
 document.addEventListener('click',function(e){
   const d=document.getElementById('drawer');
   const h=document.querySelector('.nav-ham');
   const o=document.getElementById('drawerOverlay');
   if(d&&h&&!d.contains(e.target)&&!h.contains(e.target)){
-    d.classList.remove('open');
-    if(o)o.classList.remove('show');
+    closeNav();
   }
+});
+document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape')return;
+  closeNav();
+  if(document.getElementById('installModalBg')?.classList.contains('show'))closeInstallModal();
+  if(document.getElementById('aboutModalBg')?.classList.contains('show'))closeAboutModal();
 });
 
 /* ── THEME ── */
 const ICON_MOON='<svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>';
 const ICON_SUN='<svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
-function applyTheme(t){
-  document.documentElement.setAttribute('data-theme',t);
-  localStorage.setItem('ab_theme',t);
-  document.querySelectorAll('.theme-btn').forEach(b=>{b.innerHTML=t==='dark'?ICON_SUN:ICON_MOON;});
+function applyTheme(t,persist=true){
+  const theme=t==='light'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',theme);
+  document.documentElement.style.colorScheme=theme;
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.content=theme==='dark'?'#0b0f17':'#f4f6fb';
+  if(persist)try{localStorage.setItem('ab_theme',theme);}catch(error){}
+  document.querySelectorAll('.theme-btn').forEach(button=>{
+    button.innerHTML=theme==='dark'?ICON_SUN:ICON_MOON;
+    button.setAttribute('aria-label',`Switch to ${theme==='dark'?'light':'dark'} theme`);
+    button.setAttribute('aria-pressed',String(theme==='dark'));
+  });
 }
 function toggleTheme(){
   applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
 }
 
 /* ── MARKDOWN RENDERER ── */
+function escapeHTML(value){
+  return String(value??'').replace(/[&<>"']/g,char=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[char]));
+}
 function mdToHtml(text){
   if(!text)return'';
   let html=text
@@ -137,6 +169,32 @@ const TRANSLATIONS={
   sd:{nav_home:'گهر',nav_chat:'علامتن جي جاچ',nav_hospitals:'اسپتال',nav_medicines:'دوائون',nav_sos:'هنگامي',nav_prx:'RX',hero_kicker:'مفت · AI · 24/7',hero_h1:'<b>توهانجي ٻوليءَ ۾</b> صحت رهنمائي',hero_sub:'علامتون ٻڌايو، اسپتال ڳوليو — مڪمل مفت۔',btn_chat:'علامتون چيڪ ڪريو',btn_hosp:'اسپتال ڳوليو',btn_emg:'هنگامي',stat1:'ٻوليون',stat2:'رياستون',stat3:'SOS',stat4:'دستياب',sec_title:'سڀ خدمتون',fc1_title:'علامتن جي جاچ',fc1_desc:'ڳالهايو يا ٽائيپ ڪريو۔',fc1_cta:'ڳالهه ٻولهه',fc2_title:'اسپتال ڳوليو',fc2_desc:'سرڪاري اسپتال۔',fc2_cta:'هاڻي ڳوليو',fc3_title:'دوائن جي معلومات',fc3_desc:'استعمال، مقدار۔',fc3_cta:'ڳوليو',fc4_title:'هنگامي رابطو',fc4_desc:'هيلپ لائنون۔',fc4_cta:'سڀ ڏسو',prx_title:'نسخو پڙهندڙ',prx_desc:'اپلوڊ ڪريو',disclaimer:'AarogyaBot صرف عام صحت معلومات ڏئي ٿو۔',footer_copy:'AarogyaBot صرف عام صحت معلومات ڏئي ٿو۔',lbl_language:'ٻولي',lbl_theme:'ٿيم',pg_chat_title:'علامتن جي جاچ',pg_chat_sub:'آواز يا متن · AI',pg_hosp_title:'سرڪاري اسپتال',pg_hosp_sub:'رياست ۽ ضلعو',pg_med_title:'دوائن جي معلومات',pg_med_sub:'مقدار، استعمال',pg_emg_title:'هنگامي رابطو',pg_emg_sub:'مفت هيلپ لائن، 24/7',pg_prx_title:'نسخو پڙهندڙ',pg_prx_sub:'اپلوڊ ڪريو',install_title:'AarogyaBot انسٽال',install_ios:'Share ٽيپ',install_android:'مينيو (⋮) ٽيپ',install_close:'سمجهيو'},
 };
 
+const EXTRA_TRANSLATIONS={
+  en:{weather_check:'Check weather near me',mobile_chat_settings:'Language and response settings',reply_language:'Reply language',severity_label:'Severity',map_hide:'Hide map',map_show:'Show map',nearby_ownership_hint:'Applied to directory and nearby results',satellite_view:'Satellite view',street_view:'Street map'},
+  hi:{weather_check:'अपने पास का मौसम देखें',mobile_chat_settings:'भाषा और जवाब की सेटिंग',reply_language:'जवाब की भाषा',severity_label:'गंभीरता',map_hide:'नक्शा छिपाएँ',map_show:'नक्शा दिखाएँ',nearby_ownership_hint:'निर्देशिका और आस-पास के नतीजों पर लागू',satellite_view:'उपग्रह दृश्य',street_view:'सड़क मानचित्र'},
+  bn:{weather_check:'কাছের আবহাওয়া দেখুন',mobile_chat_settings:'ভাষা ও উত্তরের সেটিংস',reply_language:'উত্তরের ভাষা',severity_label:'তীব্রতা',map_hide:'মানচিত্র লুকান',map_show:'মানচিত্র দেখান',nearby_ownership_hint:'ডিরেক্টরি ও কাছাকাছি ফলাফলে প্রযোজ্য',satellite_view:'উপগ্রহ দৃশ্য',street_view:'রাস্তার মানচিত্র'},
+  ta:{weather_check:'அருகிலுள்ள வானிலையைப் பார்க்கவும்',mobile_chat_settings:'மொழி மற்றும் பதில் அமைப்புகள்',reply_language:'பதில் மொழி',severity_label:'தீவிரம்',map_hide:'வரைபடத்தை மறை',map_show:'வரைபடத்தைக் காட்டு',nearby_ownership_hint:'கோப்பக மற்றும் அருகிலுள்ள முடிவுகளுக்கும் பொருந்தும்',satellite_view:'செயற்கைக்கோள் காட்சி',street_view:'தெரு வரைபடம்'},
+  te:{weather_check:'దగ్గరలోని వాతావరణం చూడండి',mobile_chat_settings:'భాష మరియు సమాధాన సెట్టింగ్‌లు',reply_language:'సమాధాన భాష',severity_label:'తీవ్రత',map_hide:'మ్యాప్ దాచు',map_show:'మ్యాప్ చూపు',nearby_ownership_hint:'డైరెక్టరీ మరియు సమీప ఫలితాలకు వర్తిస్తుంది',satellite_view:'ఉపగ్రహ దృశ్యం',street_view:'రోడ్డు మ్యాప్'},
+  mr:{weather_check:'जवळचे हवामान पाहा',mobile_chat_settings:'भाषा आणि उत्तर सेटिंग्ज',reply_language:'उत्तराची भाषा',severity_label:'तीव्रता',map_hide:'नकाशा लपवा',map_show:'नकाशा दाखवा',nearby_ownership_hint:'निर्देशिका आणि जवळच्या निकालांना लागू',satellite_view:'उपग्रह दृश्य',street_view:'रस्त्याचा नकाशा'},
+  gu:{weather_check:'નજીકનું હવામાન જુઓ',mobile_chat_settings:'ભાષા અને જવાબ સેટિંગ્સ',reply_language:'જવાબની ભાષા',severity_label:'તીવ્રતા',map_hide:'નકશો છુપાવો',map_show:'નકશો બતાવો',nearby_ownership_hint:'ડિરેક્ટરી અને નજીકના પરિણામો પર લાગુ',satellite_view:'ઉપગ્રહ દૃશ્ય',street_view:'રસ્તાનો નકશો'},
+  kn:{weather_check:'ಹತ್ತಿರದ ಹವಾಮಾನ ನೋಡಿ',mobile_chat_settings:'ಭಾಷೆ ಮತ್ತು ಉತ್ತರ ಸೆಟ್ಟಿಂಗ್‌ಗಳು',reply_language:'ಉತ್ತರದ ಭಾಷೆ',severity_label:'ತೀವ್ರತೆ',map_hide:'ನಕ್ಷೆ ಮರೆಮಾಡಿ',map_show:'ನಕ್ಷೆ ತೋರಿಸಿ',nearby_ownership_hint:'ಡೈರೆಕ್ಟರಿ ಮತ್ತು ಹತ್ತಿರದ ಫಲಿತಾಂಶಗಳಿಗೂ ಅನ್ವಯಿಸುತ್ತದೆ',satellite_view:'ಉಪಗ್ರಹ ನೋಟ',street_view:'ರಸ್ತೆ ನಕ್ಷೆ'},
+  ml:{weather_check:'അടുത്തുള്ള കാലാവസ്ഥ കാണുക',mobile_chat_settings:'ഭാഷയും മറുപടി ക്രമീകരണങ്ങളും',reply_language:'മറുപടി ഭാഷ',severity_label:'തീവ്രത',map_hide:'മാപ്പ് മറയ്ക്കുക',map_show:'മാപ്പ് കാണിക്കുക',nearby_ownership_hint:'ഡയറക്ടറി, സമീപ ഫലങ്ങൾ എന്നിവയ്ക്ക് ബാധകം',satellite_view:'ഉപഗ്രഹ കാഴ്ച',street_view:'തെരുവ് ഭൂപടം'},
+  pa:{weather_check:'ਨੇੜਲੇ ਮੌਸਮ ਦੀ ਜਾਂਚ ਕਰੋ',mobile_chat_settings:'ਭਾਸ਼ਾ ਅਤੇ ਜਵਾਬ ਸੈਟਿੰਗਾਂ',reply_language:'ਜਵਾਬ ਦੀ ਭਾਸ਼ਾ',severity_label:'ਗੰਭੀਰਤਾ',map_hide:'ਨਕਸ਼ਾ ਲੁਕਾਓ',map_show:'ਨਕਸ਼ਾ ਦਿਖਾਓ',nearby_ownership_hint:'ਡਾਇਰੈਕਟਰੀ ਅਤੇ ਨੇੜਲੇ ਨਤੀਜਿਆਂ ਉੱਤੇ ਲਾਗੂ',satellite_view:'ਸੈਟੇਲਾਈਟ ਦ੍ਰਿਸ਼',street_view:'ਸੜਕ ਨਕਸ਼ਾ'},
+  or:{weather_check:'ନିକଟସ୍ଥ ପାଣିପାଗ ଦେଖନ୍ତୁ',mobile_chat_settings:'ଭାଷା ଏବଂ ଉତ୍ତର ସେଟିଂ',reply_language:'ଉତ୍ତର ଭାଷା',severity_label:'ତୀବ୍ରତା',map_hide:'ମାନଚିତ୍ର ଲୁଚାନ୍ତୁ',map_show:'ମାନଚିତ୍ର ଦେଖାନ୍ତୁ',nearby_ownership_hint:'ଡିରେକ୍ଟୋରୀ ଏବଂ ନିକଟସ୍ଥ ଫଳାଫଳ ପାଇଁ ପ୍ରଯୁଜ୍ୟ',satellite_view:'ଉପଗ୍ରହ ଦୃଶ୍ୟ',street_view:'ସଡ଼କ ମାନଚିତ୍ର'},
+  as:{weather_check:'ওচৰৰ বতৰ চাওক',mobile_chat_settings:'ভাষা আৰু উত্তৰৰ ছেটিং',reply_language:'উত্তৰৰ ভাষা',severity_label:'তীব্ৰতা',map_hide:'মানচিত্ৰ লুকুৱাওক',map_show:'মানচিত্ৰ দেখুৱাওক',nearby_ownership_hint:'ডিৰেক্টৰী আৰু ওচৰৰ ফলাফলত প্ৰযোজ্য',satellite_view:'উপগ্ৰহ দৃশ্য',street_view:'ৰাস্তাৰ মানচিত্ৰ'},
+  ur:{weather_check:'قریبی موسم دیکھیں',mobile_chat_settings:'زبان اور جواب کی ترتیبات',reply_language:'جواب کی زبان',severity_label:'شدت',map_hide:'نقشہ چھپائیں',map_show:'نقشہ دکھائیں',nearby_ownership_hint:'ڈائریکٹری اور قریبی نتائج پر لاگو',satellite_view:'سیٹلائٹ منظر',street_view:'سڑک کا نقشہ'},
+  ne:{weather_check:'नजिकको मौसम हेर्नुहोस्',mobile_chat_settings:'भाषा र जवाफ सेटिङ',reply_language:'जवाफको भाषा',severity_label:'गम्भीरता',map_hide:'नक्सा लुकाउनुहोस्',map_show:'नक्सा देखाउनुहोस्',nearby_ownership_hint:'निर्देशिका र नजिकका नतिजाहरूमा लागू',satellite_view:'उपग्रह दृश्य',street_view:'सडक नक्सा'},
+  sa:{weather_check:'निकटस्थं वातावरणं पश्यतु',mobile_chat_settings:'भाषा-उत्तर-व्यवस्था',reply_language:'उत्तरभाषा',severity_label:'तीव्रता',map_hide:'मानचित्रं गोपयतु',map_show:'मानचित्रं दर्शयतु',nearby_ownership_hint:'निर्देशिकायां समीपस्थेषु च परिणामेषु प्रयोज्यम्',satellite_view:'उपग्रहदृश्यम्',street_view:'मार्गमानचित्रम्'},
+  kok:{weather_check:'लागीं वतावरण पळयात',mobile_chat_settings:'भास आनी जाप सेटिंग',reply_language:'जापेची भास',severity_label:'तीव्रता',map_hide:'नकाशो लिपयात',map_show:'नकाशो दाखयात',nearby_ownership_hint:'निर्देशिका आनी लागीं परिणामांक लागू',satellite_view:'उपग्रह दृश्य',street_view:'रस्त्याचो नकाशो'},
+  doi:{weather_check:'नेड़े दा मौसम दिक्खो',mobile_chat_settings:'भाशा ते जवाब सेटिंग',reply_language:'जवाब दी भाशा',severity_label:'गंभीरता',map_hide:'नक्शा छपाओ',map_show:'नक्शा दिखाओ',nearby_ownership_hint:'डायरैक्टरी ते नेड़े दे नतीजें पर लागू',satellite_view:'उपग्रह दृश्य',street_view:'सड़क नक्शा'},
+  mni:{weather_check:'মফমদা লৈবাক য়েংউ',mobile_chat_settings:'লোন অমসুং পাউখুম সেটিং',reply_language:'পাউখুমগী লোন',severity_label:'তীব্রতা',map_hide:'ম্যাপ থোকউ',map_show:'ম্যাপ উতলউ',nearby_ownership_hint:'ডাইরেক্টরি অমসুং নকশিগী ফলাফলদা শিজিন্নই',satellite_view:'Satellite view',street_view:'Street map'},
+  sat:{weather_check:'নাপায় রাঃসা নেল মে',mobile_chat_settings:'ভাসা আর জবাব সেটিং',reply_language:'জবাব ভাসা',severity_label:'তীব্রতা',map_hide:'ম্যাপ উকু',map_show:'ম্যাপ নেল মে',nearby_ownership_hint:'ডিরেক্টরি আর নাপায় ফলাফল রে লাগাও',satellite_view:'Satellite view',street_view:'Street map'},
+  mai:{weather_check:'नजदीकक मौसम देखू',mobile_chat_settings:'भाषा आ जवाब सेटिंग',reply_language:'जवाबक भाषा',severity_label:'गंभीरता',map_hide:'नक्शा नुकाउ',map_show:'नक्शा देखाउ',nearby_ownership_hint:'निर्देशिका आ नजदीकी परिणाम पर लागू',satellite_view:'उपग्रह दृश्य',street_view:'सड़क मानचित्र'},
+  bho:{weather_check:'नजदीक के मौसम देखीं',mobile_chat_settings:'भाषा आ जवाब सेटिंग',reply_language:'जवाब के भाषा',severity_label:'गंभीरता',map_hide:'नक्शा छिपाईं',map_show:'नक्शा देखाईं',nearby_ownership_hint:'डायरेक्टरी आ नजदीकी नतीजा पर लागू',satellite_view:'उपग्रह दृश्य',street_view:'सड़क नक्शा'},
+  ks:{weather_check:'نزدیٖک موسم وُچھِو',mobile_chat_settings:'زبان تہ جواب سیٹنگ',reply_language:'جوابُک زبان',severity_label:'شدت',map_hide:'نقشہ چھپاؤ',map_show:'نقشہ وُچھِو',nearby_ownership_hint:'ڈائریکٹری تہ نزدیٖک نتیجن منز لاگو',satellite_view:'سیٹلائٹ منظر',street_view:'سڑک نقشہ'},
+  sd:{weather_check:'ويجهو موسم ڏسو',mobile_chat_settings:'ٻولي ۽ جواب جون سيٽنگون',reply_language:'جواب جي ٻولي',severity_label:'شدت',map_hide:'نقشو لڪايو',map_show:'نقشو ڏيکاريو',nearby_ownership_hint:'ڊائريڪٽري ۽ ويجهن نتيجن تي لاڳو',satellite_view:'سيٽلائيٽ منظر',street_view:'رستي جو نقشو'}
+};
+
 const LANG_LIST=[
   {code:'en',label:'English'},{code:'hi',label:'हिंदी'},{code:'bn',label:'বাংলা'},
   {code:'ta',label:'தமிழ்'},{code:'te',label:'తెలుగు'},{code:'mr',label:'मराठी'},
@@ -172,7 +230,9 @@ let currentLang=localStorage.getItem('ab_lang')||'en';
 function applyLang(lang){
   currentLang=lang;
   localStorage.setItem('ab_lang',lang);
-  const T=TRANSLATIONS[lang]||TRANSLATIONS.en;
+  document.documentElement.lang=lang;
+  document.documentElement.dir=['ur','ks','sd'].includes(lang)?'rtl':'ltr';
+  const T={...(TRANSLATIONS[lang]||TRANSLATIONS.en),...(EXTRA_TRANSLATIONS[lang]||{})};
   const FB=TRANSLATIONS.en;
   document.querySelectorAll('[data-t]').forEach(el=>{
     const key=el.getAttribute('data-t');
@@ -257,11 +317,20 @@ function showInstallModal(){
   const T=TRANSLATIONS[currentLang]||TRANSLATIONS.en;
   document.getElementById('installInstructions').innerHTML=isIOS?(T.install_ios||TRANSLATIONS.en.install_ios):(T.install_android||TRANSLATIONS.en.install_android);
   modal.classList.add('show');
+  modal.setAttribute('aria-hidden','false');
+  modal.querySelector('.install-modal-close')?.focus();
 }
-function closeInstallModal(){document.getElementById('installModalBg').classList.remove('show');}
+function closeInstallModal(){
+  const modal=document.getElementById('installModalBg');
+  if(!modal)return;
+  modal.classList.remove('show');
+  modal.setAttribute('aria-hidden','true');
+  document.querySelector('.nav-ham')?.focus();
+}
 function showInstallToast(){
   if(sessionStorage.getItem('ab_install_dismissed'))return;
   if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone)return;
+  if(window.location.pathname === '/hospitals')return;
   document.getElementById('installToast')?.classList.add('show');
 }
 function dismissInstallToast(){
@@ -306,7 +375,10 @@ async function sendCpMsg(){
 }
 
 window.addEventListener('DOMContentLoaded',()=>{
-  applyTheme(localStorage.getItem('ab_theme')||'dark');
+  let theme;
+  try{theme=localStorage.getItem('ab_theme');}catch(error){}
+  if(!theme)theme=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+  applyTheme(theme,false);
   populateLangSelectors();
   applyLang(currentLang);
   setupScrollAnim();
@@ -315,3 +387,12 @@ window.addEventListener('DOMContentLoaded',()=>{
   if(cpInput)cpInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendCpMsg();}});
   setTimeout(showInstallToast,2500);
 });
+
+if(window.matchMedia){
+  const systemTheme=window.matchMedia('(prefers-color-scheme: light)');
+  systemTheme.addEventListener?.('change',event=>{
+    let savedTheme=null;
+    try{savedTheme=localStorage.getItem('ab_theme');}catch(error){}
+    if(!savedTheme)applyTheme(event.matches?'light':'dark',false);
+  });
+}

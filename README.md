@@ -6,7 +6,7 @@
 ![Render](https://img.shields.io/badge/Deployed_on-Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)
 ![PWA](https://img.shields.io/badge/PWA-Installable-5A0FC8?style=for-the-badge)
 ![Languages](https://img.shields.io/badge/Languages-23_Indian-FF6B35?style=for-the-badge)
-![Hospitals](https://img.shields.io/badge/Govt_Hospitals-2670-blue?style=for-the-badge)
+![Hospitals](https://img.shields.io/badge/Facility_records-32232-blue?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 ![Free](https://img.shields.io/badge/100%25-Free-brightgreen?style=for-the-badge)
 ![No Login](https://img.shields.io/badge/No_Login-Required-red?style=for-the-badge)
@@ -17,6 +17,25 @@
 
 🌐 **Live Demo:** [aarogyabot.onrender.com](https://aarogyabot.onrender.com)
 📦 **GitHub:** [github.com/Anant-083/AarogyaBot](https://github.com/Anant-083/AarogyaBot)
+
+---
+
+## 🔄 What Has Been Improved
+
+The latest update expands AarogyaBot from a government-hospital directory into a broader, safer facility discovery experience:
+
+- **Expanded hospital coverage:** merged the original directory with the attached national snapshot to create 32,232 deduplicated application records.
+- **Better hospital search:** added name, state, district, PIN-code, facility-type, ownership, and GPS-status filters, plus pagination and autocomplete suggestions.
+- **Hospital details:** added facility profile endpoints and clearer cards for phone numbers, addresses, ownership, source, and map status.
+- **Ownership coverage:** supports Government, Private, and Unknown categories instead of showing only a narrow government-hospital subset.
+- **Safer GPS handling:** validates coordinates, excludes suspicious points from nearby ranking and map pins, and labels OpenStreetMap records as community-mapped.
+- **Reusable data imports:** added CSV/JSON import tooling with field mapping, duplicate detection, provenance, source manifests, and coordinate verification flags.
+- **Stronger API reliability:** added bounded input handling, consistent JSON errors, India coordinate checks, invalid filter checks, and nearby-search distance safeguards.
+- **Improved hospital UI:** rebuilt the hospital finder for clearer filters, results, pagination, emergency search, mobile use, and verified-versus-provisional location visibility.
+- **PWA and asset updates:** refreshed cache behavior and responsive frontend assets so installed and browser experiences receive the latest changes.
+- **Automated backend coverage:** added pytest coverage for directory loading, coordinate validation, deduplication, ownership filters, pagination, nearby search, and invalid inputs.
+
+> Hospital availability and GPS quality still vary by source. AarogyaBot clearly distinguishes directory records, provisional coordinates, verified coordinates, and community-mapped OpenStreetMap results.
 
 ---
 
@@ -42,7 +61,7 @@ This project directly addresses multiple Smart India Hackathon problem statement
 |---|---|
 | **Healthcare accessibility for rural India** | AI health guidance in 23 languages, free, no login |
 | **Multilingual digital services** | Full support for all 22 scheduled languages + Bhojpuri |
-| **Government hospital discovery** | 2,670 verified govt hospitals with GPS-based search |
+| **Government hospital discovery** | National directory search with nearby OpenStreetMap discovery |
 | **Digital health literacy** | Prescription reader explains doctor's notes in simple language |
 | **Emergency response** | All national helplines in one place, one-tap calling |
 | **PWA / offline-first apps** | Installable, works offline, mobile-first design |
@@ -62,13 +81,16 @@ This project directly addresses multiple Smart India Hackathon problem statement
 - Chat history, copy, download, share
 
 ### 🏥 Hospital Finder
-- 2,670 verified government hospitals from data.gov.in National Hospital Directory
-- Search by State and District
-- GPS-based Near Me — finds hospitals within 20km using Haversine formula
-- Automatic OpenStreetMap Overpass API fallback when dataset has no nearby results
-- Google Maps direction button on every hospital card
-- One-tap calling
-- Distance shown in km
+- 32,232 merged source records from the original directory and attached CSV; search conservatively deduplicates matching facilities by name and location
+- Search by facility name, state, district, and PIN code; filter government hospitals, PHCs, CHCs, and AIIMS
+- Filter Government, Private, and Unknown ownership; All is selected by default and counts are shown
+- GPS-based nearby search backed by OpenStreetMap community data; distance is ranked with the Haversine formula
+- Emergency search returns OpenStreetMap facilities explicitly tagged `emergency=yes`
+- Interactive OpenStreetMap with directions and one-tap calling where a phone number is available
+- Suspicious bundled GPS points are excluded from proximity ranking and map pins
+- Source and GPS verification status are shown. The attached CSV labels 594 records Public/Government and 1,446 Private; 28,233 with missing ownership remain Unknown
+- The source publication date is not provided, and this directory is not claimed to represent complete nationwide coverage
+- Optional official OGD importer preserves source PIN, emergency contacts, specialties, services, facility URLs, and source records in an import manifest
 
 ### 💊 Medicine Information
 - Search any medicine by name
@@ -129,7 +151,7 @@ This project directly addresses multiple Smart India Hackathon problem statement
 | **AI — Prescription Vision** | Groq API · meta-llama/llama-4-scout-17b-16e-instruct |
 | **Language Detection** | langdetect |
 | **Text to Speech** | gTTS (Google Text-to-Speech) |
-| **Hospital Data** | data.gov.in National Hospital Directory · hospitals.json (2,670 hospitals, 662KB) |
+| **Hospital Data** | data.gov.in National Hospital Directory · attached CSV snapshot and merged `data/hospitals_application.json` (32,232 records; publication date not supplied) |
 | **Map Fallback** | OpenStreetMap Overpass API (free, no key required) |
 | **Maps Directions** | Google Maps deep links |
 | **Deployment** | Render free tier + GitHub |
@@ -139,10 +161,15 @@ This project directly addresses multiple Smart India Hackathon problem statement
 ## 📁 Project Structure
 
 ```
+
 AarogyaBot/
 │
 ├── app.py                      # Flask backend — all API routes and logic
-├── hospitals.json              # 2,670 govt hospitals generated from data.gov.in CSV
+├── hospitals.json              # Original 2,684 directory records; preserved
+├── data/
+│   ├── hospital_directory.csv  # Attached data.gov.in source snapshot; 30,273 rows
+│   ├── hospitals_application.json # Merged app-ready records
+│   └── hospital_import_report.json # Import, ownership, duplicate, and coordinate counts
 ├── requirements.txt            # Python dependencies
 │
 ├── static/
@@ -186,6 +213,9 @@ AarogyaBot/
 | POST | `/api/medicine` | Medicine information in selected language |
 | POST | `/api/districts` | Get districts for a given state |
 | POST | `/api/hospitals` | Get hospitals by state and district |
+| POST | `/api/hospitals/search` | Filtered, paginated hospital search |
+| POST | `/api/hospitals/suggestions` | Search suggestions |
+| GET | `/api/hospitals/<facility_id>` | Detailed hospital profile |
 | POST | `/api/hospitals/nearby` | Get hospitals near GPS coordinates |
 | POST | `/api/tts` | Text to speech via gTTS |
 
@@ -225,14 +255,72 @@ POST /api/medicine
 
 ## 🏥 Hospital Data Pipeline
 
-1. **Download** — CSV from data.gov.in — National Hospital Directory with Geo Code — 30,273 total rows
-2. **Filter** — Keep rows where `Hospital_Category = "Public/Government"` plus keyword match on hospital name (govt, civil, district, PHC, CHC, AIIMS, medical college, municipal...)
-3. **Validate** — Parse lat/lon from `Location_Coordinates` column, check India bounding box (6.5–37.5°N, 68–97.5°E), discard invalid coordinates
-4. **Generate** — `hospitals.json` with fields: name, state, district, address, phone, type, care_type, lat, lon — 2,670 hospitals, 662KB
-5. **Load** — `app.py` loads at startup into `HOSPITALS_INDEX[state][district]` dictionary for O(1) lookup
-6. **Query** — State/District search uses instant dict lookup · Nearby search uses Haversine distance loop · Zero results triggers Overpass API fallback
+### Refresh the official hospital directory
+
+The data.gov.in National Hospital Directory API requires a registered API key. Keep it in the server environment, never in browser code:
+
+```powershell
+$env:DATA_GOV_IN_API_KEY = "your-data.gov.in-key"
+python scripts/import_official_hospitals.py
+python scripts/import_official_hospitals.py --activate
+```
+
+The first command downloads the source records to `data/hospitals_official_enriched.json` and writes a count, source, retrieval timestamp, and SHA-256 manifest. The optional `--activate` command replaces `hospitals.json` with those official records. The importer preserves unknown facility ownership as `Unknown` and leaves imported coordinates unverified.
+
+1. **Source** - data.gov.in National Hospital Directory with geo codes and additional parameters; catalog lists PIN, contact, specialty, service, and location fields.
+2. **Import** - `scripts/import_official_hospitals.py` pages through the OGD API and writes records plus a retrieval manifest.
+3. **Classify** - ownership is taken from source category text; missing or unclear values remain Unknown.
+4. **Coordinate policy** - coordinates are bounds-checked and retained as unverified until independently confirmed.
+5. **Current bundled data** - `hospitals.json` has 2,684 rows; its source export date is not recorded.
+6. **Query** - search supports state, district, PIN, name, and facility type; nearby results use live OpenStreetMap data.
 
 ---
+
+### Import another official CSV or JSON source
+
+The reusable importer standardizes source fields, preserves source identifiers and provenance,
+detects duplicates, and produces a separate application-ready dataset:
+
+```powershell
+python scripts/import_hospital_data.py source.csv `
+  --source-name "Official State Health Directory" `
+  --source-url "https://state-health.example.gov/directory" `
+  --source-publication-date "2026-01-15" `
+  --activate
+```
+
+For a JSON source, pass a top-level list or an object with `records`, `data`, `hospitals`, or
+`facilities`. For different column names, use `--field-map mapping.json`. The field-map JSON
+maps AarogyaBot field names to arrays of source field names, for example:
+
+```json
+{"name":["facility_name"],"state":["state_name"],"district":["district_name"],"lat":["latitude"],"lon":["longitude"]}
+```
+
+The importer writes `data/hospitals_application.json` only when `--activate` is used and writes
+`data/hospital_import_report.json` for every run. It never overwrites `hospitals.json`; existing
+coordinates are preserved and imported coordinates remain unverified until reviewed.
+
+### Import the attached national directory
+
+`data/hospital_directory.csv` contains 30,273 source rows. Its publication date is not supplied.
+The importer maps the source's actual column names and `Location_Coordinates` field, then merges
+the records with the original directory without changing either source file:
+
+```powershell
+python scripts/import_hospital_data.py data\hospital_directory.csv `
+  --source-name "data.gov.in National Hospital Directory (attached snapshot)" `
+  --source-url "https://data.gov.in/catalog/hospital-directory-national-health-portal" `
+  --activate
+```
+
+The generated application dataset contains 32,232 merged records. The CSV's
+`Hospital_Category` labels 594 rows `Public/ Government`, 1,446 `Private`, and leaves 28,233
+as `0`/unclassified; those remain `Unknown`. The source CSV remains unchanged; source IDs,
+import timestamps, source categories, and provenance are recorded in the merged data, while raw
+source-row payloads are not copied into the application JSON. Imported coordinates remain
+provisional and are never marked verified.
+See `data\hospital_import_report.json` for the latest counts and duplicate/coordinate summary.
 
 ## 🌍 Language System
 
@@ -357,7 +445,7 @@ gunicorn
 Groq's free tier provides LLaMA 3.3 70B inference in under 1 second. No credit card required for development. Perfect for a free public health app.
 
 **Why JSON file instead of a database?**
-Render free tier has no persistent database. A 662KB JSON loaded at startup into memory is faster than any DB query and requires zero infrastructure cost.
+Render free tier has no persistent database. The application-ready hospital snapshot is loaded at startup from a local JSON file, keeping facility queries fast without database infrastructure.
 
 **Why OpenStreetMap instead of Google Maps API?**
 Google Maps API requires billing. Overpass API is completely free, no key needed, and sufficient for hospital discovery as a fallback.
@@ -383,6 +471,19 @@ No app store approval needed. Works on any Android or iOS device. Can be install
 ---
 
 ## 🧪 Testing the APIs
+
+Run the automated backend suite:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m pytest -q
+```
+
+Run a focused test:
+
+```powershell
+python -m pytest -q tests/test_hospital_finder.py::test_search_by_state_and_pagination
+```
 
 ```bash
 # Symptom chat
@@ -413,7 +514,7 @@ curl -X POST http://localhost:5000/api/medicine \
 | Limitation | Reason | Workaround |
 |---|---|---|
 | Hospital coordinates may be inaccurate | data.gov.in dataset has some wrong lat/lon values | Maps uses name and address search for precision |
-| Some hospitals missing from directory | Dataset compiled pre-2019, Ladakh not included | Overpass API fallback fills the gaps |
+| Some hospitals missing from directory | Source coverage is not complete or publication-dated | OpenStreetMap fallback can fill some gaps and is labelled community-mapped |
 | Render cold start delay of ~30s | Free tier sleeps after inactivity | Use UptimeRobot to keep alive |
 | Voice input requires Chrome | Web Speech API not supported everywhere | Text input always available |
 | AI responses are not medical advice | LLM limitations | Clear disclaimer shown on every page |

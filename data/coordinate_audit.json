@@ -1,0 +1,713 @@
+{
+  "total_records": 2654,
+  "records_with_coordinates": 873,
+  "shared_coordinate_groups": [
+    {
+      "coordinates": [
+        17.38504,
+        78.48667
+      ],
+      "count": 6,
+      "facilities": [
+        "Nizams Institute of Medical Sciences (NIMS)",
+        "CGHS Dispensary No.IV, Begumpet",
+        "CGHS Dispensary No.XII, Tamaka",
+        "PC-I, KS Bhawan",
+        "PC-II, AGS Office Bldg.",
+        "PC Hyderabad"
+      ]
+    },
+    {
+      "coordinates": [
+        22.07963,
+        82.13914
+      ],
+      "count": 5,
+      "facilities": [
+        "Chhattisgarh Institute of Medical Sciences",
+        "Ayurvedic Hospital",
+        "Community Health Centre",
+        "Community Health Centre",
+        "Community Health Centre"
+      ]
+    },
+    {
+      "coordinates": [
+        23.0225,
+        72.57136
+      ],
+      "count": 3,
+      "facilities": [
+        "PHC Kuha",
+        "PHC Vataman",
+        "Dr Gandhi Orthopaedic Hospital"
+      ]
+    },
+    {
+      "coordinates": [
+        23.02477,
+        72.69701
+      ],
+      "count": 3,
+      "facilities": [
+        "CHC Sanand",
+        "CHC Singarva",
+        "CHC Singarva (Daskroi)"
+      ]
+    },
+    {
+      "coordinates": [
+        22.30716,
+        73.18122
+      ],
+      "count": 6,
+      "facilities": [
+        "Smt. B.K. Shah Medical Institute and Research Centre, Piparia, Wabghodia",
+        "S.S.R. General Hospital",
+        "Chc- Naswadi",
+        "Chc- Jibugam",
+        "Chc- Chota Udepur",
+        "Chc- Kavat"
+      ]
+    },
+    {
+      "coordinates": [
+        30.12905,
+        77.26739
+      ],
+      "count": 3,
+      "facilities": [
+        "ESI Hospital, Jagadiri",
+        "Civil Hospital",
+        "M L General Hospital"
+      ]
+    },
+    {
+      "coordinates": [
+        31.10481,
+        77.1734
+      ],
+      "count": 13,
+      "facilities": [
+        "Civil Hospital",
+        "Community Health Centre",
+        "Community Health Centre",
+        "DDU Hospital",
+        "GovernmentDental Collage",
+        "Indira Gandhi Medical Collage",
+        "Indus Hospital",
+        "Government Dental College and Hospital",
+        "Shimla Sanitorium Hospital",
+        "Sri Ram Hospital",
+        "Indira Gandhi Medical College and Hospital",
+        "District Ayurvedic Hospital",
+        "Civil Hospital"
+      ]
+    },
+    {
+      "coordinates": [
+        31.34294,
+        76.76251
+      ],
+      "count": 3,
+      "facilities": [
+        "Ayurvedic Hospital",
+        "Regional Hospital",
+        "District Ayurvedic Hospital"
+      ]
+    },
+    {
+      "coordinates": [
+        31.68617,
+        76.52131
+      ],
+      "count": 3,
+      "facilities": [
+        "Chc Barsar",
+        "DistrictAyurvedic Hospital",
+        "Jain Muni Ayurvedic Manvi Hospital"
+      ]
+    },
+    {
+      "coordinates": [
+        32.0998,
+        76.2691
+      ],
+      "count": 9,
+      "facilities": [
+        "Dr.Rajendra Prasad Government  Medical College",
+        "Ayurvedic Hospital",
+        "Ayurvedic Hospital",
+        "Civil Hospital",
+        "Civil Hospital",
+        "Community Health Centre",
+        "Community Health Centre",
+        "Community Health Centre",
+        "Community Health Centre"
+      ]
+    },
+    {
+      "coordinates": [
+        31.65096,
+        78.47519
+      ],
+      "count": 5,
+      "facilities": [
+        "Dr.RPMC Hospital",
+        "Halder kola Ayurvedic Hospital",
+        "Primary Health Centre",
+        "Zonal Hospital",
+        "Project Hospital"
+      ]
+    },
+    {
+      "coordinates": [
+        32.571,
+        77.03198
+      ],
+      "count": 3,
+      "facilities": [
+        "DistrictAyurvedic Hospital",
+        "Regional Hospital",
+        "District Ayurvedic Hospital"
+      ]
+    },
+    {
+      "coordinates": [
+        31.69896,
+        76.73241
+      ],
+      "count": 3,
+      "facilities": [
+        "Referal Hospital Sarkaghat",
+        "Referal Hospital",
+        "Civil Hospital"
+      ]
+    },
+    {
+      "coordinates": [
+        30.55993,
+        77.29548
+      ],
+      "count": 3,
+      "facilities": [
+        "DistrictAyurvedic Hospital",
+        "Referral Hospital",
+        "District Ayurvedic Hospital"
+      ]
+    },
+    {
+      "coordinates": [
+        31.04456,
+        76.70479
+      ],
+      "count": 4,
+      "facilities": [
+        "Govt Ayurvedic Hospital",
+        "Aakash Hospital",
+        "Ayurvedic Hospital",
+        "Community Health Centre"
+      ]
+    },
+    {
+      "coordinates": [
+        31.46844,
+        76.27077
+      ],
+      "count": 3,
+      "facilities": [
+        "Ayurvedic Hospital, Ispur",
+        "District Ayurvedic Hospital",
+        "Regional Hospital"
+      ]
+    },
+    {
+      "coordinates": [
+        34.12554,
+        74.94426
+      ],
+      "count": 3,
+      "facilities": [
+        "Government Hospital For Bone and Joint Surgery",
+        "Jlnm Government Hospital",
+        "Government Medical College, Srinagar"
+      ]
+    },
+    {
+      "coordinates": [
+        8.89321,
+        76.61414
+      ],
+      "count": 4,
+      "facilities": [
+        "A.A.Rahim Memorial District Hospital",
+        "GovernmentVictoriya Hospital",
+        "S.N. Trust Medical Mission Hospital",
+        "Little Flower Mission Hospital"
+      ]
+    },
+    {
+      "coordinates": [
+        8.52414,
+        76.93664
+      ],
+      "count": 16,
+      "facilities": [
+        "Government Taliparamba Hospital",
+        "Government Ayurveda College Hospital Thiruvanantha",
+        "Government Medical College, Thiruvananthapuram",
+        "Sree Gokulam Medical College and Research Foundation",
+        "Medical Mission Hospital",
+        "Chc Poonthura",
+        "S U T Medical College Hospital",
+        "C.S.I. Mission Hospital",
+        "Chc Perumkadavila",
+        "Chc Poovar",
+        "Chc Vellanad",
+        "Pankajakasthuri Ayurveda Medical College Hospital",
+        "Chc Vilappil",
+        "BPHC Vamanapuram",
+        "Chc Kallara",
+        "Chc Manamboor"
+      ]
+    },
+    {
+      "coordinates": [
+        18.52043,
+        73.85674
+      ],
+      "count": 6,
+      "facilities": [
+        "CGHS Dispensary No.2",
+        "CGHS Dispensary",
+        "PHC Taregaon",
+        "Gandhi Accident and General Hospital",
+        "Agarwal Maternity And General Hospital",
+        "Ravi Clinic and General Hospital"
+      ]
+    },
+    {
+      "coordinates": [
+        27.94908,
+        80.7824
+      ],
+      "count": 3,
+      "facilities": [
+        "Bihpuria CHC",
+        "Dalpur CHC",
+        "Nowboicha CHC"
+      ]
+    },
+    {
+      "coordinates": [
+        21.0971,
+        81.03022
+      ],
+      "count": 3,
+      "facilities": [
+        "PHC-Saloni",
+        "Primary Health Centre",
+        "PHC Rengakhar"
+      ]
+    },
+    {
+      "coordinates": [
+        22.95324,
+        73.33255
+      ],
+      "count": 3,
+      "facilities": [
+        "Chc Balasinor",
+        "Kacheria Mojilal Gordhandas General Hospital",
+        "Kmg General Hospital"
+      ]
+    },
+    {
+      "coordinates": [
+        23.6977,
+        72.53823
+      ],
+      "count": 7,
+      "facilities": [
+        "PHC Kansarakui",
+        "PHC Kharavada",
+        "PHC Valam",
+        "PHC Gothava",
+        "Sub District Hospital, Visnagar",
+        "PHC Denap",
+        "PHC Umta"
+      ]
+    },
+    {
+      "coordinates": [
+        23.88529,
+        72.61895
+      ],
+      "count": 3,
+      "facilities": [
+        "PHC Panchha",
+        "Chc Kheralu",
+        "PHC Dabhoda"
+      ]
+    },
+    {
+      "coordinates": [
+        20.9467,
+        72.95203
+      ],
+      "count": 6,
+      "facilities": [
+        "Chc - Chikkali",
+        "Chc - Rumla",
+        "Chc - Khadsupa",
+        "Civil - Navsari",
+        "Chc - Vasada",
+        "Valsad Civil Hospital"
+      ]
+    },
+    {
+      "coordinates": [
+        20.59923,
+        72.93425
+      ],
+      "count": 3,
+      "facilities": [
+        "Chc Bhilaad",
+        "Chc Nanapaundha",
+        "Chc Dungari"
+      ]
+    },
+    {
+      "coordinates": [
+        32.72178,
+        74.85765
+      ],
+      "count": 4,
+      "facilities": [
+        "District Hospital Gandhi Nagar",
+        "Chc R S Pura",
+        "Sub-District Hospital, Bishnah",
+        "Chc Akhnoor"
+      ]
+    },
+    {
+      "coordinates": [
+        24.47632,
+        86.69132
+      ],
+      "count": 3,
+      "facilities": [
+        "PHC Kairan",
+        "PHC Polojori",
+        "PHC Sarwan"
+      ]
+    },
+    {
+      "coordinates": [
+        24.18214,
+        86.28695
+      ],
+      "count": 3,
+      "facilities": [
+        "District Hospital",
+        "PHC, Ganwa",
+        "PHC, Pirtand"
+      ]
+    },
+    {
+      "coordinates": [
+        23.3441,
+        85.30956
+      ],
+      "count": 3,
+      "facilities": [
+        "S D A Mission Hospital",
+        "PHC Sonahatu",
+        "PHC Khunti"
+      ]
+    },
+    {
+      "coordinates": [
+        13.92993,
+        75.5681
+      ],
+      "count": 3,
+      "facilities": [
+        "Shimoga Institute Of Medical Sciences District",
+        "Subbaiah Medical College Hospital And Research Centre",
+        "Sub Division Hospital"
+      ]
+    },
+    {
+      "coordinates": [
+        11.87448,
+        75.37037
+      ],
+      "count": 6,
+      "facilities": [
+        "Chc Cheruthazam",
+        "Chc Karivelloor",
+        "Parassinikkadavu Ayurveda Medical College",
+        "Chc Irikkur",
+        "Chc Mayyil",
+        "Chc Mattannur"
+      ]
+    },
+    {
+      "coordinates": [
+        10.52764,
+        76.21443
+      ],
+      "count": 3,
+      "facilities": [
+        "Jubilee Mission Medical College Hospital, Thrissur",
+        "Elite Mission Hospital",
+        "Mary Immaculate Mission Hospital"
+      ]
+    },
+    {
+      "coordinates": [
+        23.25993,
+        77.41262
+      ],
+      "count": 3,
+      "facilities": [
+        "Gandhi Medical College and Hamidia Hospital",
+        "Arihant General Hospital",
+        "Chirayu Medical College and Hospital"
+      ]
+    },
+    {
+      "coordinates": [
+        22.96227,
+        76.05079
+      ],
+      "count": 5,
+      "facilities": [
+        "Civil Hospital Kannod",
+        "Community Health Centre",
+        "Mahatma Gandhi District Hospital",
+        "Rogi Kalyan Samiti Mahatma Gandhi District Hospita",
+        "Pushpa Mission Hospital"
+      ]
+    }
+  ],
+  "district_outliers": [
+    {
+      "name": "CGHS Dispensary No.I, Charmina",
+      "state": "Andhra Pradesh",
+      "district": "Hyderabad",
+      "distance_from_district_center_km": 1630.6,
+      "lat": 31.5692047,
+      "lon": 74.3797556
+    },
+    {
+      "name": "Lifeworth Super Speciality Hospital / Pjlnm Medical College",
+      "state": "Chhattisgarh",
+      "district": "Raipur",
+      "distance_from_district_center_km": 750.0,
+      "lat": 19.6168292,
+      "lon": 74.6570733
+    },
+    {
+      "name": "Doctor House",
+      "state": "Gujarat",
+      "district": "Ahmedabad",
+      "distance_from_district_center_km": 109.5,
+      "lat": 22.2402163,
+      "lon": 71.9188428
+    },
+    {
+      "name": "Sarveshwari Charitable Trust and General Hospital",
+      "state": "Gujarat",
+      "district": "Ahmedabad",
+      "distance_from_district_center_km": 425.4,
+      "lat": 19.2074695,
+      "lon": 72.8664007
+    },
+    {
+      "name": "Varachha General Hospital",
+      "state": "Gujarat",
+      "district": "Surat",
+      "distance_from_district_center_km": 218.0,
+      "lat": 19.229882,
+      "lon": 72.8546175
+    },
+    {
+      "name": "Indira Gandhi Medical College and Hospital",
+      "state": "Himachal Pradesh",
+      "district": "Shimla",
+      "distance_from_district_center_km": 2147.0,
+      "lat": 11.9472547,
+      "lon": 79.7896601
+    },
+    {
+      "name": "Ayurvedic Hospital",
+      "state": "Himachal Pradesh",
+      "district": "Bilaspur",
+      "distance_from_district_center_km": 1159.8,
+      "lat": 22.0796251,
+      "lon": 82.1391412
+    },
+    {
+      "name": "Community Health Centre",
+      "state": "Himachal Pradesh",
+      "district": "Bilaspur",
+      "distance_from_district_center_km": 1159.8,
+      "lat": 22.0796251,
+      "lon": 82.1391412
+    },
+    {
+      "name": "Community Health Centre",
+      "state": "Himachal Pradesh",
+      "district": "Bilaspur",
+      "distance_from_district_center_km": 1159.8,
+      "lat": 22.0796251,
+      "lon": 82.1391412
+    },
+    {
+      "name": "Community Health Centre",
+      "state": "Himachal Pradesh",
+      "district": "Bilaspur",
+      "distance_from_district_center_km": 1159.8,
+      "lat": 22.0796251,
+      "lon": 82.1391412
+    },
+    {
+      "name": "Dr.RPMC Hospital",
+      "state": "Himachal Pradesh",
+      "district": "Kangra",
+      "distance_from_district_center_km": 214.2,
+      "lat": 31.6509576,
+      "lon": 78.4751945
+    },
+    {
+      "name": "Halder kola Ayurvedic Hospital",
+      "state": "Himachal Pradesh",
+      "district": "Kangra",
+      "distance_from_district_center_km": 214.2,
+      "lat": 31.6509576,
+      "lon": 78.4751945
+    },
+    {
+      "name": "Community Health Centre",
+      "state": "Himachal Pradesh",
+      "district": "Lahaul and Spiti",
+      "distance_from_district_center_km": 104.8,
+      "lat": 32.2275991,
+      "lon": 78.0709903
+    },
+    {
+      "name": "Primary Health Centre",
+      "state": "Himachal Pradesh",
+      "district": "Lahaul and Spiti",
+      "distance_from_district_center_km": 137.8,
+      "lat": 32.0932586,
+      "lon": 78.3856447
+    },
+    {
+      "name": "Govt Medical College Hospital ,Jammu",
+      "state": "Jammu and Kashmir",
+      "district": "Jammu",
+      "distance_from_district_center_km": 1427.2,
+      "lat": 19.8930198,
+      "lon": 75.3185466
+    },
+    {
+      "name": "Smgs Hospital Medical College, Jammu.",
+      "state": "Jammu and Kashmir",
+      "district": "Jammu",
+      "distance_from_district_center_km": 503.0,
+      "lat": 28.6292425,
+      "lon": 77.0993301
+    },
+    {
+      "name": "Government Hopital H.D. Kote",
+      "state": "Karnataka",
+      "district": "Mysuru",
+      "distance_from_district_center_km": 2240.5,
+      "lat": 32.8513987,
+      "lon": 74.301692
+    },
+    {
+      "name": "Sai General Hospital",
+      "state": "Maharashtra",
+      "district": "Pune",
+      "distance_from_district_center_km": 163.4,
+      "lat": 19.988609,
+      "lon": 73.79288
+    },
+    {
+      "name": "Dhanvantari General Hospital",
+      "state": "Maharashtra",
+      "district": "Pune",
+      "distance_from_district_center_km": 236.3,
+      "lat": 20.5547497,
+      "lon": 74.5100291
+    },
+    {
+      "name": "Bongalmora CHC",
+      "state": "Assam",
+      "district": "Lakhimpur",
+      "distance_from_district_center_km": 1302.3,
+      "lat": 27.0563989,
+      "lon": 93.9546877
+    },
+    {
+      "name": "Dhakuakhona CHC",
+      "state": "Assam",
+      "district": "Lakhimpur",
+      "distance_from_district_center_km": 1348.3,
+      "lat": 27.3114122,
+      "lon": 94.456805
+    },
+    {
+      "name": "Civil Hospital",
+      "state": "Haryana",
+      "district": "Hisar",
+      "distance_from_district_center_km": 399.2,
+      "lat": 30.1950435,
+      "lon": 71.4792529
+    },
+    {
+      "name": "General Hospital",
+      "state": "Haryana",
+      "district": "Hisar",
+      "distance_from_district_center_km": 399.2,
+      "lat": 30.1950435,
+      "lon": 71.4792529
+    },
+    {
+      "name": "Shree Kali Devi Eye and General Hospital",
+      "state": "Haryana",
+      "district": "Hisar",
+      "distance_from_district_center_km": 126.2,
+      "lat": 29.0971845,
+      "lon": 75.9637413
+    },
+    {
+      "name": "Krishan Surgical and General Hospital",
+      "state": "Haryana",
+      "district": "Hisar",
+      "distance_from_district_center_km": 137.9,
+      "lat": 31.4329486,
+      "lon": 75.713901
+    },
+    {
+      "name": "Disha Mission Hospital",
+      "state": "Haryana",
+      "district": "Jind",
+      "distance_from_district_center_km": 484.8,
+      "lat": 33.5190404,
+      "lon": 73.9023417
+    },
+    {
+      "name": "Pushkar General Hospital",
+      "state": "Madhya Pradesh",
+      "district": "Bhopal",
+      "distance_from_district_center_km": 479.3,
+      "lat": 27.5650088,
+      "lon": 77.6593394
+    }
+  ]
+}

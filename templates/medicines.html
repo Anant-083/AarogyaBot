@@ -10,27 +10,28 @@
 </div>
 <div class="med-wrap">
   <div class="search-card anim-up">
-    <div class="sbar">
-      <input type="text" id="medInput" placeholder="Enter medicine — e.g. Paracetamol, Metformin, Dolo 650…"/>
-      <button onclick="searchMed()">
+    <form class="sbar" id="medicineForm">
+      <label class="sr-only" for="medInput">Medicine name</label>
+      <input type="search" id="medInput" autocomplete="off" placeholder="Enter medicine — e.g. Paracetamol, Metformin, Dolo 650…"/>
+      <button type="submit">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Search
       </button>
-    </div>
+    </form>
     <div class="chips-lbl">Common medicines</div>
     <div class="chips">
-      <span class="chip" onclick="qm('Paracetamol')">Paracetamol</span>
-      <span class="chip" onclick="qm('Azithromycin')">Azithromycin</span>
-      <span class="chip" onclick="qm('Metformin')">Metformin</span>
-      <span class="chip" onclick="qm('Omeprazole')">Omeprazole</span>
-      <span class="chip" onclick="qm('Amoxicillin')">Amoxicillin</span>
-      <span class="chip" onclick="qm('Ibuprofen')">Ibuprofen</span>
-      <span class="chip" onclick="qm('Cetirizine')">Cetirizine</span>
-      <span class="chip" onclick="qm('Dolo 650')">Dolo 650</span>
-      <span class="chip" onclick="qm('Pantoprazole')">Pantoprazole</span>
-      <span class="chip" onclick="qm('Atorvastatin')">Atorvastatin</span>
+      <button type="button" class="chip" onclick="qm('Paracetamol')">Paracetamol</button>
+      <button type="button" class="chip" onclick="qm('Azithromycin')">Azithromycin</button>
+      <button type="button" class="chip" onclick="qm('Metformin')">Metformin</button>
+      <button type="button" class="chip" onclick="qm('Omeprazole')">Omeprazole</button>
+      <button type="button" class="chip" onclick="qm('Amoxicillin')">Amoxicillin</button>
+      <button type="button" class="chip" onclick="qm('Ibuprofen')">Ibuprofen</button>
+      <button type="button" class="chip" onclick="qm('Cetirizine')">Cetirizine</button>
+      <button type="button" class="chip" onclick="qm('Dolo 650')">Dolo 650</button>
+      <button type="button" class="chip" onclick="qm('Pantoprazole')">Pantoprazole</button>
+      <button type="button" class="chip" onclick="qm('Atorvastatin')">Atorvastatin</button>
     </div>
   </div>
-  <div id="medResult">
+  <div id="medResult" aria-live="polite" aria-busy="false">
     <div class="state-box">
       <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--t4)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20H4a2 2 0 01-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 011.66.9l.82 1.2a2 2 0 001.66.9H20a2 2 0 012 2v3"/><circle cx="18" cy="18" r="3"/></svg>
       <span>Search any medicine for detailed AI-generated information</span>
@@ -40,11 +41,13 @@
 {% endblock %}
 {% block scripts %} 
 <script>
+let activeMedicineInfo='';
 async function searchMed(){
   const med = document.getElementById('medInput').value.trim();
   if(!med) return;
   const box = document.getElementById('medResult');
-  box.innerHTML = `<div class="state-box"><div class="spinner"></div><span>Looking up ${med}…</span></div>`;
+  box.setAttribute('aria-busy','true');
+  box.innerHTML = `<div class="state-box" role="status"><div class="spinner" aria-hidden="true"></div><span>Looking up medicine information…</span></div>`;
   try {
     const r = await fetch('/api/medicine', {
       method: 'POST',
@@ -52,10 +55,13 @@ async function searchMed(){
       body: JSON.stringify({medicine: med, lang: currentLang})
     });
     const d = await r.json();
-    if(d.error) {
-      box.innerHTML = `<div class="state-box"><span>Error: ${d.error}</span></div>`;
+    if(!r.ok||d.error) {
+      const state=document.createElement('div');state.className='state-box';
+      const message=document.createElement('span');message.textContent=d.error||'Medicine information is temporarily unavailable.';
+      state.append(message);box.replaceChildren(state);
       return;
     }
+    activeMedicineInfo=d.info||'';
     const medId = 'med' + Date.now();
     box.innerHTML = `
       <div class="med-card anim-scale">
@@ -64,13 +70,13 @@ async function searchMed(){
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20H4a2 2 0 01-2-2V5c0-1.1.9-2 2-2h3.93a2 2 0 011.66.9l.82 1.2a2 2 0 001.66.9H20a2 2 0 012 2v3"/><circle cx="18" cy="18" r="3"/><path d="M18 15v6M15 18h6"/></svg>
           </div>
           <div style="flex:1">
-            <h3>${med}</h3>
+            <h3>${escapeHTML(med)}</h3>
             <span>AI-generated · Reference only · Not a prescription</span>
           </div>
-          <button class="tts-b" id="${medId}" onclick="speak('${encodeURIComponent(d.info)}','${currentLang}',1,document.getElementById('${medId}'))" title="Listen">
+          <button class="tts-b" id="${medId}" type="button" aria-label="Listen to medicine information" title="Listen">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg>
           </button>
-          <button class="tts-stop-b" id="stop_${medId}" onclick="stopSpeak()" title="Stop">
+          <button class="tts-stop-b" id="stop_${medId}" type="button" aria-label="Stop speech" onclick="stopSpeak()" title="Stop">
             <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
           </button>
         </div>
@@ -80,11 +86,16 @@ async function searchMed(){
           Always consult a licensed pharmacist or doctor before taking any medicine. Do not self-medicate.
         </div>
       </div>`;
+    document.getElementById(medId).addEventListener('click',event=>speak(activeMedicineInfo,currentLang,false,event.currentTarget));
   } catch(e) {
-    box.innerHTML = `<div class="state-box"><span>Connection error. Please try again.</span></div>`;
+    const state=document.createElement('div');state.className='state-box';
+    const message=document.createElement('span');message.textContent='Connection error. Please try again.';
+    state.append(message);box.replaceChildren(state);
+  } finally {
+    box.setAttribute('aria-busy','false');
   }
 }
 function qm(name){ document.getElementById('medInput').value = name; searchMed(); }
-document.getElementById('medInput').addEventListener('keydown', e => { if(e.key==='Enter') searchMed(); });
+document.getElementById('medicineForm').addEventListener('submit',event=>{event.preventDefault();searchMed();});
 </script>
 {% endblock %}

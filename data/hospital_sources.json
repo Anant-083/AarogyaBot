@@ -1,0 +1,17 @@
+{
+  "directory": {
+    "name": "National Hospital Directory (National Health Portal / data.gov.in)",
+    "url": "https://data.gov.in/catalog/hospital-directory-national-health-portal",
+    "local_file": "hospitals.json",
+    "record_count_at_runtime": 2684,
+    "snapshot_date": null,
+    "last_verified": null,
+    "verification_status": "Not independently verified; bundled file has no row-level source dates or verification evidence"
+  },
+  "nearby_fallback": {
+    "name": "OpenStreetMap",
+    "url": "https://www.openstreetmap.org/copyright",
+    "last_verified": null,
+    "verification_status": "Community-mapped; verify facility and emergency availability by phone"
+  }
+}

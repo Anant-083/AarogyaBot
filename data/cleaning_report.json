@@ -1,0 +1,15 @@
+{
+  "original_records": 2684,
+  "cleaned_records": 2654,
+  "duplicates_removed": 30,
+  "missing_coordinates": 1772,
+  "invalid_coordinates": 9,
+  "categories": {
+    "Hospital": 959,
+    "Medical College": 201,
+    "Dispensary": 184,
+    "CHC": 955,
+    "PHC": 351,
+    "Other": 4
+  }
+}

@@ -13,6 +13,19 @@
 </div>
 
 <div class="chat-layout">
+  <details class="chat-mobile-tools">
+    <summary data-t="mobile_chat_settings">Language and response settings</summary>
+    <div class="chat-mobile-tools-body">
+      <label for="chatMobileLanguage" data-t="reply_language">Reply language</label>
+      <select class="lang-select" id="chatMobileLanguage" onchange="onLangChange(this.value)"></select>
+      <span class="mobile-severity-label" data-t="severity_label">Severity</span>
+      <div class="mobile-severity">
+        <button class="sv sm on" type="button" onclick="setSev(this,'mild')"><span class="sv-dot"></span> Mild</button>
+        <button class="sv md" type="button" onclick="setSev(this,'moderate')"><span class="sv-dot"></span> Moderate</button>
+        <button class="sv hd" type="button" onclick="setSev(this,'severe')"><span class="sv-dot"></span> Severe</button>
+      </div>
+    </div>
+  </details>
   <aside class="chat-left">
     <div class="sb anim-l d1">
       <div class="sb-hd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/></svg> Language</div>
@@ -74,7 +87,7 @@
         </div>
       </div>
 
-      <div class="chat-body" id="chatBody">
+      <div class="chat-body" id="chatBody" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions">
         <div class="msg bot">
           <div class="m-av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/></svg></div>
           <div class="m-bub">
@@ -92,11 +105,11 @@
       </div>
 
       <div class="chat-input-bar">
-        <button class="mic-btn" id="micBtn" onclick="toggleVoice()" title="Speak">
+        <button class="mic-btn" id="micBtn" type="button" onclick="toggleVoice()" title="Speak" aria-label="Start voice input">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8"/></svg>
         </button>
-        <textarea class="chat-ta" id="msgInput" rows="1" placeholder="Type symptoms… / लक्षण लिखें… / উপসর্গ লিখুন…"></textarea>
-        <button class="send-btn" onclick="sendMsg()">
+        <textarea class="chat-ta" id="msgInput" rows="1" aria-label="Describe your symptoms" placeholder="Type symptoms… / लक्षण लिखें… / উপসর্গ লিখুন…"></textarea>
+        <button class="send-btn" type="button" onclick="sendMsg()" aria-label="Send message">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         </button>
       </div>
@@ -218,12 +231,14 @@ async function sendMsg(){
   try{
     const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({message:`[Severity:${sev}] ${txt}`,history:hist,lang:effectiveLang})});
-    const d=await r.json();removeTyping();appendMsg(d.reply,'bot',d.lang);
+    const d=await r.json();
+    if(!r.ok||d.error)throw new Error(d.error||'The assistant is temporarily unavailable.');
+    removeTyping();appendMsg(d.reply,'bot',d.lang);
     hist.push({role:'user',content:txt});hist.push({role:'assistant',content:d.reply});
     if(lang==='auto')document.getElementById('langTag').textContent=LMAP[d.lang]||d.lang;
     if(document.getElementById('autoVoice').checked)speak(d.reply,d.lang);
     if(document.getElementById('showSug').checked)showSug(d.lang);
-  }catch(e){removeTyping();appendMsg('Connection error. Please try again.','bot');}
+  }catch(e){removeTyping();appendMsg(e.message||'Connection error. Please try again.','bot');}
 }
 function qs(t){document.getElementById('msgInput').value=t;sendMsg();}
 function appendMsg(text,role,lang){
@@ -231,24 +246,31 @@ function appendMsg(text,role,lang){
   const now=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
   const botIcon='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/></svg>';
   const userIcon='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
-  let ttsBtn='';
+  const avatar=document.createElement('div');avatar.className='m-av';avatar.innerHTML=role==='bot'?botIcon:userIcon;
+  const bubble=document.createElement('div');bubble.className='m-bub';
+  if(role==='bot')bubble.innerHTML=mdToHtml(text);
+  else bubble.textContent=text;
+  const foot=document.createElement('div');foot.className='m-foot';
+  const time=document.createElement('span');time.className='m-time';time.textContent=now;foot.append(time);
   if(role==='bot'){
-    const msgId='m'+Date.now()+Math.floor(Math.random()*1000);
-    ttsBtn=`<div class="tts-controls-msg"><button class="tts-b" id="${msgId}" onclick="speak('${encodeURIComponent(text)}','${lang||'en'}',1,document.getElementById('${msgId}'))" title="Play"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/></svg></button></div>`;
+    const controls=document.createElement('div');controls.className='tts-controls-msg';
+    const button=document.createElement('button');button.type='button';button.className='tts-b';button.title='Listen to response';button.setAttribute('aria-label','Listen to response');
+    button.innerHTML='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/></svg>';
+    button.addEventListener('click',()=>speak(text,lang||'en',false,button));controls.append(button);foot.append(controls);
   }
-  const bodyHtml=role==='bot'?mdToHtml(text):text.replace(/\n/g,'<br>');
-  div.innerHTML=`<div class="m-av">${role==='bot'?botIcon:userIcon}</div><div class="m-bub">${bodyHtml}<div class="m-foot"><span class="m-time">${now}</span>${ttsBtn}</div></div>`;
-  body.appendChild(div);body.scrollTop=body.scrollHeight;
+  bubble.append(foot);div.append(avatar,bubble);body.append(div);body.scrollTop=body.scrollHeight;
 }
 function showTyping(){
   const body=document.getElementById('chatBody');const div=document.createElement('div');div.className='msg bot';div.id='typRow';
+  div.setAttribute('role','status');div.setAttribute('aria-label','AarogyaBot is preparing a response');
   div.innerHTML=`<div class="m-av"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/></svg></div><div class="typing-bub"><span class="td"></span><span class="td"></span><span class="td"></span><span class="typing-label">Analyzing…</span></div>`;
   body.appendChild(div);body.scrollTop=body.scrollHeight;
 }
 function removeTyping(){const t=document.getElementById('typRow');if(t)t.remove();}
 function showSug(l){
   const opts=FOLLOW[l]||FOLLOW.en;const pick=opts.sort(()=>Math.random()-.5).slice(0,3);
-  document.getElementById('sugChips').innerHTML=pick.map(s=>`<span class="sch" onclick="qs('${s.replace(/'/g,"\\'")}')">${s}</span>`).join('');
+  const chips=document.getElementById('sugChips');chips.replaceChildren();
+  pick.forEach(text=>{const button=document.createElement('button');button.type='button';button.className='sch';button.textContent=text;button.addEventListener('click',()=>qs(text));chips.append(button);});
   document.getElementById('sugRow').style.display='flex';
 }
 function hideSug(){document.getElementById('sugRow').style.display='none';}
@@ -287,7 +309,8 @@ function saveHist(txt){
 function loadHist(){try{const h=JSON.parse(localStorage.getItem('ab_h')||'[]');if(h.length)renderHist(h);}catch(e){}}
 function renderHist(items){
   const el=document.getElementById('histList');if(!el)return;
-  el.innerHTML=items.map(t=>`<div class="hi" onclick="qs('${t.replace(/'/g,"\\'")}')">${t}</div>`).join('');
+  el.replaceChildren();
+  items.forEach(text=>{const button=document.createElement('button');button.type='button';button.className='hi';button.textContent=text;button.addEventListener('click',()=>qs(text));el.append(button);});
 }
 function copyChat(){
   const msgs=[...document.querySelectorAll('.m-bub')].map(b=>{const r=b.closest('.msg').classList.contains('bot')?'AarogyaBot':'You';return `${r}: ${b.innerText.replace(/\n+/g,' ').trim()}`;}).join('\n\n');

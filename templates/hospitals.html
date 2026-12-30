@@ -1,190 +1,431 @@
 {% extends "base.html" %}
-{% block title %} · Find Hospital{% endblock %}
+{% block title %} · Find a Health Facility{% endblock %}
 {% block content %}
-<div class="pg-hdr">
-  <div class="pg-hdr-inner anim-up">
-    <div class="pg-hdr-ic ib"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg></div>
-    <div><h1 data-t="pg_hosp_title">Find Government Hospital</h1><p data-t="pg_hosp_sub">Find hospitals near you or search by state & district</p></div>
-    <div class="pg-hdr-meta"><div class="pg-tag">2,670 Hospitals</div><div class="pg-tag">34 States</div></div>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<div class="pg-hdr"><div class="pg-hdr-inner anim-up">
+  <div class="pg-hdr-ic ib">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg>
   </div>
-</div>
+  <div><h1>Find a Health Facility</h1><p>Search the national directory or find nearby facilities.</p></div>
+  <div class="pg-hdr-meta"><div class="pg-tag">{{ "{:,}".format(hospital_count) }} records</div><div class="pg-tag">India</div></div>
+</div></div>
 
 <div class="hosp-wrap">
-  <div class="filter-card anim-up">
-    <div class="hosp-type-row">
-      <button class="htype-btn on" id="btnAll" onclick="setType('all')">All</button>
-      <button class="htype-btn" id="btnNear" onclick="findNearby()">Near Me</button>
+  <section class="filter-card anim-up" aria-label="Hospital search filters">
+    <div class="filter-row filter-row-main">
+      <div class="fg"><label for="nameQuery">Hospital or facility</label><input id="nameQuery" type="search" placeholder="Name or address" autocomplete="off" aria-controls="hospResult"><div id="suggestions" class="suggestion-list" hidden></div></div>
+      <div class="fg"><label for="pinQuery">PIN code</label><input id="pinQuery" inputmode="numeric" maxlength="6" placeholder="6 digit PIN"></div>
     </div>
-
-    <div id="searchByLocation" style="display:none;text-align:center;padding:14px 0">
-      <div class="spinner" id="locSpinner" style="display:none;margin:0 auto 8px"></div>
-      <div id="locStatus" style="font-size:.8rem;color:var(--t3)">Getting your location…</div>
+    <div class="filter-row filter-row-filters">
+      <div class="fg"><label for="stateSelect">State / UT</label><select id="stateSelect"><option value="">All states and UTs</option>{% for s in states %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select></div>
+      <div class="fg"><label for="districtSelect">District</label><select id="districtSelect" disabled><option value="">All districts</option></select></div>
+      <div class="fg"><label for="facilityType">Facility type</label><select id="facilityType">
+        <option value="all">All facilities</option>
+        <option value="government hospital">Government Hospital</option>
+        <option value="district hospital">District Hospital</option>
+        <option value="sub-district hospital">Sub-District Hospital</option>
+        <option value="medical college">Medical College</option>
+        <option value="aiims">AIIMS</option>
+        <option value="chc">Community Health Centre (CHC)</option>
+        <option value="phc">Primary Health Centre (PHC)</option>
+        <option value="dispensary">Dispensary</option>
+        <option value="other">Other Healthcare Facility</option>
+      </select></div>
+      <div class="fg"><label for="ownershipSelect">Ownership</label><select id="ownershipSelect">
+        <option value="">All ownership ({{ "{:,}".format(hospital_count) }} records)</option>
+        <option value="government">Government ({{ "{:,}".format(ownership_counts['Government']) }} records)</option>
+        <option value="private">Private ({{ "{:,}".format(ownership_counts['Private']) }} records)</option>
+        <option value="unknown">Unknown ({{ "{:,}".format(ownership_counts['Unknown']) }} records)</option>
+      </select><small class="filter-hint" data-t="nearby_ownership_hint">Applied to directory and nearby results</small></div>
+      <div class="fg"><label for="gpsSelect">GPS availability</label><select id="gpsSelect"><option value="any">Any location status</option><option value="available">Usable coordinates</option><option value="verified">Verified</option><option value="provisional">Provisional</option><option value="needs_review">Needs review</option><option value="missing">Missing</option></select></div>
     </div>
+    <div class="hosp-actions">
+      <button class="htype-btn on" id="searchBtn" type="button">Search directory</button>
+      <button class="htype-btn" id="nearBtn" type="button">Find nearby (GPS)</button>
+      <button class="htype-btn" id="emergencyBtn" type="button">Emergency facilities (GPS)</button>
+      <button class="htype-btn" id="clearBtn" type="button">Clear</button>
+    </div>
+    <p class="source-note">Directory source: <a href="{{ source_url }}" target="_blank" rel="noopener">data.gov.in National Hospital Directory</a>. Snapshot date and GPS verification are not fully documented.</p>
+  </section>
 
-    <div id="searchByState">
-      <div class="filter-row">
-        <div class="fg">
-          <label><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4z"/></svg> STATE</label>
-          <select id="stateSelect" onchange="loadDistricts()">
-            <option value="">— Select your state —</option>
-            {% for s in states %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
-          </select>
-        </div>
-        <div class="fg">
-          <label><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg> DISTRICT</label>
-          <select id="districtSelect" onchange="loadHospitals()" disabled>
-            <option value="">— Select district —</option>
-          </select>
-        </div>
+  <div id="locStatus" class="loc-status" aria-live="polite"></div>
+  <div id="loadingStatus" class="loading-status" hidden>Searching facilities…</div>
+  <div id="hospResult" aria-live="polite">
+    <div class="hospital-explorer">
+      <div class="initial-map-panel">
+        <div id="initialHospitalMap" class="hospital-map" role="region" aria-label="Map of health facilities in India"></div>
+      </div>
+      <div class="initial-results-panel">
+        <div class="state-box"><span>Search by name, location, PIN code, or use nearby search.</span></div>
       </div>
     </div>
   </div>
+</div>
 
-  <div id="hospResult">
-    <div class="state-box">
-      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--t4)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg>
-      <span>Tap "Find Hospitals Near Me" or select your state and district</span>
-    </div>
+<div id="profileModal" class="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profileTitle" hidden>
+  <div class="profile-modal-card">
+    <button id="profileClose" class="profile-close" type="button" aria-label="Close facility details">×</button>
+    <div id="profileContent"></div>
   </div>
 </div>
 {% endblock %}
 {% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
-let userLat = null, userLon = null;
-
-function setType(type) {
-  document.querySelectorAll('.htype-btn').forEach(b => b.classList.remove('on'));
-  if (type === 'all') {
-    document.getElementById('btnAll').classList.add('on');
-    document.getElementById('searchByLocation').style.display = 'none';
-    document.getElementById('searchByState').style.display = 'block';
-    document.getElementById('hospResult').innerHTML = `<div class="state-box"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--t4)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg><span>Select your state and district</span></div>`;
-  }
-}
-
-async function loadDistricts() {
-  const state = document.getElementById('stateSelect').value;
-  const dsel = document.getElementById('districtSelect');
-  dsel.innerHTML = '<option value="">Loading…</option>';
-  dsel.disabled = true;
-  document.getElementById('hospResult').innerHTML = `<div class="state-box"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--t4)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg><span>Select a district</span></div>`;
-  if (!state) return;
-  const r = await fetch('/api/districts', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({state})});
-  const d = await r.json();
-  dsel.innerHTML = '<option value="">— Select district —</option>';
-  d.districts.forEach(dist => {
-    const opt = document.createElement('option');
-    opt.value = dist; opt.textContent = dist;
-    dsel.appendChild(opt);
+let userLat=null,userLon=null,mapInstance=null,currentItems=[],currentPage=1,currentPages=1,markersById=new Map();
+const result=document.getElementById('hospResult');
+const statusEl=document.getElementById('locStatus');
+const loadingEl=document.getElementById('loadingStatus');
+const safe=value=>String(value||'');
+const cleanPhone=value=>safe(value).split(',')[0].replace(/[^\d+]/g,'');
+function addBaseMapSwitch(map,controls){
+  const streetLayer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:19,attribution:'© OpenStreetMap contributors'
   });
-  dsel.disabled = false;
+  const satelliteLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{
+    maxZoom:19,attribution:'Imagery © Esri, Vantor, Earthstar Geographics, and the GIS User Community'
+  });
+  streetLayer.addTo(map);
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='htype-btn basemap-switch';
+  button.dataset.t='satellite_view';
+  button.textContent=(EXTRA_TRANSLATIONS[currentLang]||EXTRA_TRANSLATIONS.en).satellite_view;
+  let satelliteMode=false;
+  button.addEventListener('click',()=>{
+    satelliteMode=!satelliteMode;
+    map.removeLayer(satelliteMode?streetLayer:satelliteLayer);
+    map.addLayer(satelliteMode?satelliteLayer:streetLayer);
+    button.dataset.t=satelliteMode?'street_view':'satellite_view';
+    button.textContent=(EXTRA_TRANSLATIONS[currentLang]||EXTRA_TRANSLATIONS.en)[button.dataset.t];
+  });
+  controls.append(button);
+  return button;
+}
+function addressParts(h){
+  const pin=safe(h.pin||h.pincode||h.pin_code).replace(/\D/g,'');
+  const parts=[h.address,h.street,h.street_address,h.locality,h.suburb,h.village,h.town,h.city,h.district,h.state]
+    .flatMap(value=>safe(value).split(','))
+    .map(value=>value.trim())
+    .filter(value=>value&&!(pin&&value.replace(/\D/g,'')===pin&&/^[\d\s-]+$/.test(value)))
+    .filter((value,index,all)=>all.findIndex(other=>other.toLowerCase()===value.toLowerCase())===index);
+  return {parts,pin};
+}
+function addressOf(h){
+  const address=addressParts(h);
+  return [...address.parts,address.pin?`PIN ${address.pin}`:''].filter(Boolean).join(', ')||'Information not available';
 }
 
-async function loadHospitals() {
-  const state = document.getElementById('stateSelect').value;
-  const district = document.getElementById('districtSelect').value;
-  if (!state || !district) return;
-  const box = document.getElementById('hospResult');
-  box.innerHTML = `<div class="state-box"><div class="spinner"></div><span>Loading hospitals…</span></div>`;
-  const r = await fetch('/api/hospitals', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({state, district})});
-  const d = await r.json();
-  renderHospitals(d.hospitals, `Found <strong style="color:var(--bl)">${d.hospitals.length} hospitals</strong> in ${district}, ${state}`);
-}
-
-function findNearby() {
-  document.querySelectorAll('.htype-btn').forEach(b => b.classList.remove('on'));
-  document.getElementById('btnNear').classList.add('on');
-  document.getElementById('searchByState').style.display = 'none';
-  document.getElementById('searchByLocation').style.display = 'block';
-  document.getElementById('locSpinner').style.display = 'block';
-  document.getElementById('locStatus').textContent = 'Getting your location…';
-
-  if (!navigator.geolocation) {
-    document.getElementById('locStatus').textContent = 'Geolocation not supported on this device.';
-    return;
+function setLoading(isLoading){loadingEl.hidden=!isLoading;document.querySelectorAll('.hosp-actions button').forEach(button=>button.disabled=isLoading);}
+function clearMap(){if(mapInstance){mapInstance.remove();mapInstance=null;}}
+function directions(h){
+  if(h.lat!=null&&h.lon!=null&&h.gps_status==='verified'&&h.location_verified===true){
+    const destination=`${h.lat},${h.lon}`;
+    return userLat!==null?`https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLon}&destination=${destination}`:`https://www.google.com/maps/search/?api=1&query=${destination}`;
   }
-  navigator.geolocation.getCurrentPosition(async pos => {
-    userLat = pos.coords.latitude;
-    userLon = pos.coords.longitude;
-    document.getElementById('locStatus').textContent = `Location found. Searching within 20km…`;
-    const r = await fetch('/api/hospitals/nearby', {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({lat: userLat, lon: userLon, radius: 20})
+  const address=addressParts(h);
+  const query=[h.name,...address.parts,address.pin?`PIN ${address.pin}`:''].filter(Boolean).join(', ');
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query||'health facility')}`;
+}
+function directionsLabel(h){return h.gps_status==='verified'&&h.location_verified===true?'Directions':'Search map by name/address';}
+
+function gpsLabel(h){
+  if(h.gps_status==='verified'&&h.location_verified===true)return 'GPS independently verified';
+  if(h.gps_status==='provisional')return 'GPS not independently verified';
+  if(h.gps_status==='needs_review'||h.gps_status==='invalid')return 'GPS needs review';
+  return 'GPS verification unavailable';
+}
+
+function mapLocationLabel(h){
+  const status=h.map_coordinate_status||h.coordinate_status;
+  if(status==='community-mapped')return 'Community-mapped location (approximate)';
+  if(status==='provisional')return 'Approximate map location';
+  if(status==='verified'&&h.location_verified===true)return 'Verified map coordinates';
+  if(status==='verified')return 'Map location not independently verified';
+  return 'Map location unavailable';
+}
+
+function distanceLabel(h){
+  if(typeof h.distance_km!=='number')return '';
+  return h.distance_km<0.05?'Under 0.1 km (approximate)':`Approx. ${h.distance_km.toFixed(1)} km`;
+}
+
+async function loadDistricts(){
+  const state=document.getElementById('stateSelect').value;
+  const district=document.getElementById('districtSelect');
+  district.innerHTML='<option value="">All districts</option>';
+  district.disabled=!state;
+  if(!state)return;
+  try{
+    const response=await fetch('/api/districts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state})});
+    const data=await response.json();
+    data.districts.forEach(name=>district.insertAdjacentHTML('beforeend',`<option value="${name.replace(/"/g,'&quot;')}">${name}</option>`));
+  }catch(error){statusEl.textContent='Districts could not be loaded.';}
+}
+
+async function loadSuggestions(){
+  const input=document.getElementById('nameQuery');
+  const box=document.getElementById('suggestions');
+  const query=input.value.trim();
+  if(query.length<2){box.hidden=true;box.replaceChildren();return;}
+  try{
+    const response=await fetch('/api/hospitals/suggestions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:query,state:document.getElementById('stateSelect').value})});
+    const data=await response.json();
+    box.replaceChildren();
+    data.suggestions.forEach(item=>{
+      const button=document.createElement('button');
+      button.type='button';button.textContent=[item.name,item.district,item.state].filter(Boolean).join(' — ');
+      button.addEventListener('click',()=>{input.value=item.name;box.hidden=true;searchDirectory(1);});
+      box.appendChild(button);
     });
-    const d = await r.json();
-    document.getElementById('locSpinner').style.display = 'none';
-    if (d.hospitals && d.hospitals.length > 0) {
-      document.getElementById('locStatus').textContent = '';
-      renderHospitals(d.hospitals, `Found <strong style="color:var(--bl)">${d.hospitals.length} hospitals</strong> within 20km of you`, true);
-    } else {
-      document.getElementById('locStatus').textContent = 'No hospitals found within 20km. Try searching by state & district.';
-    }
-  }, err => {
-    document.getElementById('locSpinner').style.display = 'none';
-    document.getElementById('locStatus').textContent = 'Location access denied. Please search by state & district.';
-  }, {timeout: 10000});
+    box.hidden=data.suggestions.length===0;
+  }catch(error){box.hidden=true;}
 }
 
-function getMapsUrl(hosp) {
-    // Always use name-based search for accuracy
-    // Wrong coordinates are worse than a good text search
-    const parts = [hosp.name];
-    if (hosp.address && hosp.address !== '0') parts.push(hosp.address);
-    if (hosp.district) parts.push(hosp.district);
-    if (hosp.state) parts.push(hosp.state);
-    parts.push('India');
-    const query = encodeURIComponent(parts.join(', '));
-    
-    if (userLat && userLon) {
-        // Show directions from user location using name search
-        return `https://www.google.com/maps/dir/${userLat},${userLon}/${query}`;
-    }
-    return `https://www.google.com/maps/search/?api=1&query=${query}`;
-}
-function renderHospitals(hospitals, headerText, showDist=false) {
-  const box = document.getElementById('hospResult');
-  if (!hospitals || hospitals.length === 0) {
-    box.innerHTML = `<div class="state-box"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--t4)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg><span>No hospitals found in this area.</span></div>`;
-    return;
+function setSelected(mapId,fromMarker=false){
+  document.querySelectorAll('.hcard').forEach(card=>card.classList.toggle('selected',card.dataset.mapId===mapId));
+  const card=[...document.querySelectorAll('.hcard')].find(item=>item.dataset.mapId===mapId);
+  if(fromMarker&&card)card.scrollIntoView({block:'nearest',behavior:'smooth'});
+  const marker=markersById.get(mapId);
+  if(mapInstance&&marker&&!fromMarker){
+    mapInstance.setView(marker.getLatLng(),Math.max(mapInstance.getZoom(),13),{animate:true});
+    marker.openPopup();
   }
-  let html = `<div style="font-size:.82rem;color:var(--t2);margin-bottom:12px;padding:0 2px">${headerText}</div><div class="hosp-grid">`;
-  hospitals.forEach((h, i) => {
-    const phone = h.phone || '';
-    const mapsUrl = getMapsUrl(h);
-    const careType = h.care_type && h.care_type !== 'Hospital' ? `<span class="htag">${h.care_type}</span>` : '';
-    const distBadge = showDist && h.distance_km ? `<span class="htag" style="background:var(--pri-t);color:var(--pri)">~${h.distance_km} km</span>` : '';
-    html += `
-      <div class="hcard" style="animation-delay:${i*0.04}s">
-        <div class="hcard-ic">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/></svg>
-        </div>
-        <div class="hcard-body">
-          <div class="hcard-name">${h.name}</div>
-          <div class="hcard-meta">
-            ${h.address ? `<span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>${h.address}</span>` : ''}
-            ${phone ? `<span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.36 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/></svg><a href="tel:${phone.split(',')[0].trim()}" style="color:var(--bl);font-weight:700">${phone.split(',')[0].trim()}</a></span>` : ''}
-          </div>
-          <div class="hcard-tags">
-            <span class="htag free">Government</span>
-            <span class="htag free">Free OPD</span>
-            ${careType}
-            ${distBadge}
-          </div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:8px;align-self:center;flex-shrink:0">
-          ${phone ? `<a href="tel:${phone.split(',')[0].trim()}" class="call-btn">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.36 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/></svg>
-            Call
-          </a>` : ''}
-          <a href="${mapsUrl}" target="_blank" rel="noopener" class="call-btn" style="background:linear-gradient(135deg,#1565c0,#1976d2)">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            Map
-          </a>
-        </div>
-      </div>`;
-  });
-  html += '</div>';
-  box.innerHTML = html;
 }
+
+function openProfile(facilityId){
+  if(!facilityId)return;
+  const modal=document.getElementById('profileModal');
+  const content=document.getElementById('profileContent');
+  content.innerHTML='<div class="profile-loading">Loading facility details…</div>';
+  modal.hidden=false;
+  fetch(`/api/hospitals/${encodeURIComponent(facilityId)}`).then(r=>r.json()).then(data=>{
+    if(!data.hospital){content.textContent=data.error||'Facility details are unavailable.';return;}
+    const h=data.hospital;
+    const fields=[
+      ['Facility name',h.name||'Information not available'],
+      ['Facility type',h.facility_type||h.care_type||'Information not available'],
+      ['Ownership',h.ownership||h.type||'Information not available'],
+      ['State',h.state||'Information not available'],
+      ['District',h.district||'Information not available'],
+      ['PIN code',h.pin||h.pincode||'Information not available'],
+      ['Address',h.address||'Information not available'],
+      ['Phone',h.phone||'Information not available'],
+      ['Services',typeof h.services==='object'&&h.services?Object.values(h.services).filter(Boolean).join(' · '):(h.services||'Information not available')],
+      ['Opening hours',h.opening_hours||'Information not available'],
+      ['GPS status',gpsLabel(h)],
+      ['Data source',h.source||'Information not available'],
+      ['Last verification',h.last_verification_date||'Information not available']
+    ];
+    content.innerHTML=`<h2 id="profileTitle">${safe(h.name)||'Information not available'}</h2><div class="profile-grid">${fields.map(f=>`<div><span>${f[0]}</span><strong>${safe(f[1])}</strong></div>`).join('')}</div><div class="profile-actions" id="profileActions"></div>`;
+    const actions=document.getElementById('profileActions');
+    const phone=cleanPhone(h.phone);
+    if(phone){const call=document.createElement('a');call.className='call-btn';call.href=`tel:${phone}`;call.textContent='Call';actions.appendChild(call);}
+    const directionsLink=document.createElement('a');directionsLink.className='call-btn';directionsLink.href=directions(h);directionsLink.target='_blank';directionsLink.rel='noopener';directionsLink.textContent=directionsLabel(h);actions.appendChild(directionsLink);
+    if(h.address){const copy=document.createElement('button');copy.className='htype-btn';copy.type='button';copy.textContent='Copy address';copy.addEventListener('click',()=>navigator.clipboard?.writeText(addressOf(h)).then(()=>copy.textContent='Address copied'));actions.appendChild(copy);}
+    const share=document.createElement('button');share.className='htype-btn';share.type='button';share.textContent='Share hospital';share.addEventListener('click',()=>{const text=`${h.name||'Health facility'} — ${addressOf(h)}`;if(navigator.share)navigator.share({title:h.name||'Health facility',text,url:location.href}).catch(()=>{});else navigator.clipboard?.writeText(text);});actions.appendChild(share);
+  }).catch(()=>{content.textContent='Facility details are unavailable.';});
+}
+
+function render(items,total,page,pages,near=false,source='National directory',warning=''){
+  clearMap();
+  markersById=new Map();
+  currentItems=items;
+  currentPage=page;
+  currentPages=pages;
+  result.replaceChildren();
+  const head=document.createElement('div');
+  head.className='result-head';
+  head.textContent=`${total} result${total===1?'':'s'} · ${source}${near?' · distances are approximate':''}`;
+  result.append(head);
+  if(warning){const warn=document.createElement('div');warn.className='result-warning';warn.textContent=warning;result.append(warn);}
+  if(!items.length){const empty=document.createElement('div');empty.className='state-box';empty.textContent='No matching facilities found. Try broader search terms or a larger radius.';result.append(empty);return;}
+
+  const map=document.createElement('div');
+  map.id='hospitalMap';map.setAttribute('aria-label','Map of health facilities');
+  map.className='hospital-map';
+  const layout=document.createElement('div');layout.className='hospital-results-layout';
+  const mapControls=document.createElement('div');mapControls.className='map-controls';
+  const mapToggle=document.createElement('button');mapToggle.type='button';mapToggle.className='htype-btn map-toggle';mapToggle.dataset.t='map_hide';mapToggle.textContent=(EXTRA_TRANSLATIONS[currentLang]||EXTRA_TRANSLATIONS.en).map_hide;mapToggle.setAttribute('aria-pressed','false');
+  mapToggle.addEventListener('click',()=>{
+    const hide=layout.classList.toggle('map-hidden');
+    mapToggle.dataset.t=hide?'map_show':'map_hide';
+    mapToggle.textContent=(EXTRA_TRANSLATIONS[currentLang]||EXTRA_TRANSLATIONS.en)[mapToggle.dataset.t];
+    mapToggle.setAttribute('aria-pressed',String(hide));
+    if(!hide&&mapInstance)requestAnimationFrame(()=>mapInstance.invalidateSize());
+  });
+  const locationButton=document.createElement('button');locationButton.type='button';locationButton.className='htype-btn';locationButton.textContent='Use my location';
+  locationButton.addEventListener('click',()=>findNearby(false));
+  const legend=document.createElement('span');legend.className='map-legend';legend.textContent='Green: verified · Amber: approximate/community-mapped';
+  mapControls.append(mapToggle,locationButton,legend);
+  const mapPane=document.createElement('div');mapPane.className='map-pane';mapPane.append(mapControls,map);
+  const listPane=document.createElement('div');listPane.className='results-pane';
+  const grid=document.createElement('div');grid.className='hosp-grid';listPane.append(grid);
+  layout.append(mapPane,listPane);result.append(layout);
+  items.forEach(h=>{
+    const mapId=safe(h.map_id||h.facility_id||`result-${grid.children.length}`);
+    const card=document.createElement('article');card.className='hcard';card.dataset.id=safe(h.facility_id);card.dataset.mapId=mapId;
+    card.tabIndex=0;
+    card.addEventListener('click',()=>setSelected(mapId));
+    card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();setSelected(mapId);if(h.facility_id)openProfile(h.facility_id);}});
+    const body=document.createElement('div');body.className='hcard-body';
+    const title=document.createElement('button');title.type='button';title.className='hcard-name hcard-profile';title.textContent=safe(h.name)||'Information not available';title.disabled=!h.facility_id;title.addEventListener('click',event=>{event.stopPropagation();if(h.facility_id)openProfile(h.facility_id);});body.append(title);
+    const meta=document.createElement('div');meta.className='hcard-meta';
+    const address=addressParts(h);
+    if(address.parts.length){const span=document.createElement('span');span.textContent=`Address: ${address.parts.join(', ')}`;meta.append(span);}
+    else if(h.district||h.state){const span=document.createElement('span');span.textContent=`Location: ${[h.district,h.state].filter(Boolean).join(', ')}`;meta.append(span);}
+    if(address.pin){const span=document.createElement('span');span.textContent=`PIN: ${address.pin}`;meta.append(span);}
+    if(h.phone){const span=document.createElement('span');span.textContent=`Phone: ${safe(h.phone)}`;meta.append(span);}
+    if(h.emergency_phone){const span=document.createElement('span');span.textContent=`Emergency phone: ${safe(h.emergency_phone)}`;meta.append(span);}
+    body.append(meta);
+    const tags=document.createElement('div');tags.className='hcard-tags';
+    const facilityType=document.createElement('span');facilityType.className='htag htag-type';facilityType.textContent=safe(h.facility_type||h.care_type||'Health facility');tags.append(facilityType);
+    const ownership=document.createElement('span');ownership.className=`htag htag-ownership htag-${safe(h.ownership||'Unknown').toLowerCase()}`;ownership.textContent=safe(h.ownership||'Unknown');tags.append(ownership);
+    [gpsLabel(h),mapLocationLabel(h),distanceLabel(h)].filter(Boolean).forEach(value=>{const tag=document.createElement('span');tag.className='htag';tag.textContent=value;tags.append(tag);});
+    body.append(tags);
+    const sourceLine=document.createElement('div');sourceLine.className='hcard-source';sourceLine.textContent=`Data source: ${safe(h.source||source)}`;body.append(sourceLine);
+    const actions=document.createElement('div');actions.className='hcard-actions';
+    const phone=cleanPhone(h.phone);
+    if(phone){const call=document.createElement('a');call.className='call-btn';call.href=`tel:${phone}`;call.textContent='Call';actions.append(call);}
+    const go=document.createElement('a');go.className='call-btn';go.href=directions(h);go.target='_blank';go.rel='noopener';go.textContent=directionsLabel(h);actions.append(go);
+    const details=document.createElement('button');details.type='button';details.className='htype-btn';details.textContent=h.facility_id?'Details':'Details unavailable';details.disabled=!h.facility_id;details.addEventListener('click',()=>openProfile(h.facility_id));actions.append(details);
+    card.append(body,actions);grid.append(card);
+  });
+
+  const controls=document.createElement('div');controls.className='pagination';
+  const prev=document.createElement('button');prev.type='button';prev.className='htype-btn';prev.textContent='Previous';prev.disabled=page<=1;prev.addEventListener('click',()=>searchDirectory(page-1));
+  const pageText=document.createElement('span');pageText.textContent=`Page ${page} of ${pages||1}`;
+  const next=document.createElement('button');next.type='button';next.className='htype-btn';next.textContent='Next';next.disabled=page>=pages;next.addEventListener('click',()=>searchDirectory(page+1));
+  controls.append(prev,pageText,next);result.append(controls);
+
+  if(window.L){
+    mapInstance=L.map(map,{zoomControl:true,scrollWheelZoom:true,touchZoom:true,doubleClickZoom:true}).setView([22.5,79],5);
+    const baseMapButton=addBaseMapSwitch(mapInstance,mapControls);
+    mapControls.insertBefore(baseMapButton,legend);
+    const markerGroup=L.markerClusterGroup?L.markerClusterGroup({
+      showCoverageOnHover:false,
+      maxClusterRadius:42,
+      iconCreateFunction(cluster){
+        const count=cluster.getChildCount();
+        return L.divIcon({className:'facility-cluster',html:`<span>${count}</span>`,iconSize:[40,40]});
+      }
+    }):L.featureGroup();
+    const bounds=[];
+    items.forEach((h,index)=>{
+      const markerStatus=h.map_coordinate_status||h.coordinate_status||h.gps_status;
+      const markerLat=Number(h.lat),markerLon=Number(h.lon);
+      if(!Number.isFinite(markerLat)||!Number.isFinite(markerLon)||!['verified','provisional','community-mapped'].includes(markerStatus))return;
+      const mapId=safe(h.map_id||h.facility_id||`result-${index}`);
+      const verified=markerStatus==='verified'&&h.location_verified===true;
+      const icon=L.divIcon({
+        className:'facility-marker-shell',
+        html:`<span class="facility-marker-dot ${verified?'is-verified':'is-approximate'}" aria-hidden="true"></span>`,
+        iconSize:[24,24],iconAnchor:[12,12]
+      });
+      const marker=L.marker([markerLat,markerLon],{icon,title:`${safe(h.name)} — ${mapLocationLabel(h)}`,alt:safe(h.name)}).bindTooltip(
+        document.createTextNode(`${safe(h.name)} — ${mapLocationLabel(h)}`)
+      );
+      const popup=document.createElement('div');
+      const popupTitle=document.createElement('strong');popupTitle.textContent=safe(h.name)||'Health facility';popup.append(popupTitle);
+      const popupStatus=document.createElement('div');popupStatus.textContent=mapLocationLabel(h);popup.append(popupStatus);
+      if(h.facility_id){const profileButton=document.createElement('button');profileButton.type='button';profileButton.textContent='View details';profileButton.addEventListener('click',()=>openProfile(h.facility_id));popup.append(profileButton);}
+      marker.bindPopup(popup);
+      marker.on('click',()=>setSelected(mapId,true));
+      markerGroup.addLayer(marker);
+      markersById.set(mapId,marker);
+      bounds.push([h.lat,h.lon]);
+    });
+    markerGroup.addTo(mapInstance);
+    if(bounds.length)mapInstance.fitBounds(bounds,{padding:[24,24],maxZoom:13});
+    requestAnimationFrame(()=>mapInstance.invalidateSize());
+  }
+}
+
+let initialMapInstance=null;
+function initializeInitialMap(){
+  if(!window.L)return;
+  const mapElement=document.getElementById('initialHospitalMap');
+  if(!mapElement)return;
+  if(initialMapInstance){initialMapInstance.remove();initialMapInstance=null;}
+  initialMapInstance=L.map(mapElement,{zoomControl:true,scrollWheelZoom:true,touchZoom:true,doubleClickZoom:true}).setView([22.5,79],4);
+  let controls=mapElement.parentElement.querySelector('.initial-map-controls');
+  if(!controls){
+    controls=document.createElement('div');
+    controls.className='map-controls initial-map-controls';
+    mapElement.parentElement.insertBefore(controls,mapElement);
+  }
+  controls.replaceChildren();
+  addBaseMapSwitch(initialMapInstance,controls);
+  requestAnimationFrame(()=>initialMapInstance.invalidateSize());
+}
+
+function searchPayload(page){
+  return {q:document.getElementById('nameQuery').value,pin:document.getElementById('pinQuery').value,state:document.getElementById('stateSelect').value,district:document.getElementById('districtSelect').value,type:document.getElementById('facilityType').value,ownership:document.getElementById('ownershipSelect').value,gps_status:document.getElementById('gpsSelect').value,page,page_size:20};
+}
+
+async function searchDirectory(page=1){
+  setLoading(true);statusEl.textContent='Searching directory…';
+  try{
+    const response=await fetch('/api/hospitals/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(searchPayload(page))});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'Search failed');
+    const source=data.live_pin_lookup?'OpenStreetMap postcode lookup':data.source||'National directory';
+    render(data.hospitals||[],data.total||0,data.page||page,data.pages||1,false,source,data.osm_unavailable?'PIN lookup is temporarily unavailable; the bundled directory does not contain complete PIN data.':'');
+    statusEl.textContent='';
+  }catch(error){statusEl.textContent='Search is temporarily unavailable.';}
+  finally{setLoading(false);}
+}
+
+function findNearby(emergency=false){
+  if(!navigator.geolocation){statusEl.textContent='Location is not available in this browser.';return;}
+  setLoading(true);statusEl.textContent='Requesting location…';
+  navigator.geolocation.getCurrentPosition(async position=>{
+    userLat=position.coords.latitude;userLon=position.coords.longitude;
+    statusEl.textContent=emergency?'Finding facilities within 20 km; checking emergency capability…':'Finding facilities within 20 km…';
+    try{
+      const response=await fetch('/api/hospitals/nearby',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lat:userLat,lon:userLon,radius:20,emergency,q:document.getElementById('nameQuery').value,pin:document.getElementById('pinQuery').value,state:document.getElementById('stateSelect').value,district:document.getElementById('districtSelect').value,type:document.getElementById('facilityType').value,ownership:document.getElementById('ownershipSelect').value,gps_status:document.getElementById('gpsSelect').value})});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||'Nearby search failed');
+      const warning=emergency?'Emergency capability may be community-tagged or source-unverified. Confirm availability by phone. In urgent emergencies, call 112.':(data.osm_unavailable?'Live OpenStreetMap lookup unavailable; showing usable directory coordinates only.':'Nearby community-mapped locations are approximate. Confirm facility details by phone.');
+      render(data.hospitals||[],(data.hospitals||[]).length,1,1,true,data.source,warning);
+      statusEl.textContent='';
+    }catch(error){statusEl.textContent='Nearby search is temporarily unavailable.';}
+    finally{setLoading(false);}
+  },()=>{setLoading(false);statusEl.textContent='Location permission was denied. Use state, district, PIN, or name search. For immediate emergencies call 112.';},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+}
+
+function clearSearch(){
+  ['nameQuery','pinQuery','districtSelect'].forEach(id=>{const el=document.getElementById(id);if(el.tagName==='SELECT')el.innerHTML='<option value="">All districts</option>';else el.value='';});
+  document.getElementById('stateSelect').value='';
+  document.getElementById('districtSelect').disabled=true;
+  document.getElementById('facilityType').value='all';
+  document.getElementById('ownershipSelect').value='';
+  document.getElementById('gpsSelect').value='any';
+  result.innerHTML=`<div class="hospital-explorer"><div class="initial-map-panel"><div id="initialHospitalMap" class="hospital-map" role="region" aria-label="Map of health facilities in India"></div></div><div class="initial-results-panel"><div class="state-box"><span>Search by name, location, PIN code, or use nearby search.</span></div></div></div>`;
+  statusEl.textContent='';
+  clearMap();
+  requestAnimationFrame(initializeInitialMap);
+}
+
+document.getElementById('searchBtn').addEventListener('click',()=>searchDirectory(1));
+document.getElementById('nearBtn').addEventListener('click',()=>findNearby(false));
+document.getElementById('emergencyBtn').addEventListener('click',()=>findNearby(true));
+document.getElementById('clearBtn').addEventListener('click',clearSearch);
+document.getElementById('stateSelect').addEventListener('change',loadDistricts);
+document.getElementById('profileClose').addEventListener('click',()=>document.getElementById('profileModal').hidden=true);
+document.getElementById('profileModal').addEventListener('click',event=>{if(event.target.id==='profileModal')event.currentTarget.hidden=true;});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')document.getElementById('profileModal').hidden=true;});
+let suggestionTimer;
+document.getElementById('nameQuery').addEventListener('input',()=>{clearTimeout(suggestionTimer);suggestionTimer=setTimeout(loadSuggestions,250);});
+['nameQuery','districtSelect','pinQuery'].forEach(id=>document.getElementById(id).addEventListener('keydown',event=>{if(event.key==='Enter')searchDirectory(1);}));
+window.addEventListener('load',initializeInitialMap);
+requestAnimationFrame(initializeInitialMap);
+window.addEventListener('resize',()=>{
+  if(mapInstance)mapInstance.invalidateSize();
+  if(initialMapInstance)initialMapInstance.invalidateSize();
+},{passive:true});
 </script>
 {% endblock %}
